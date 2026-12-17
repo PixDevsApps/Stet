@@ -822,12 +822,12 @@
   },
   {
     "name": "pin-project-lite",
-    "version": "0.2.17",
+    "version": "0.2.19",
     "license": "Apache-2.0 OR MIT",
     "repository": "https://github.com/taiki-e/pin-project-lite",
     "license_files": [
-      "packaging/licenses/pin-project-lite-0.2.17/LICENSE-APACHE",
-      "packaging/licenses/pin-project-lite-0.2.17/LICENSE-MIT"
+      "packaging/licenses/pin-project-lite-0.2.19/LICENSE-APACHE",
+      "packaging/licenses/pin-project-lite-0.2.19/LICENSE-MIT"
     ]
   },
   {
@@ -933,42 +933,42 @@
   },
   {
     "name": "serde",
-    "version": "1.0.229",
+    "version": "1.0.230",
     "license": "MIT OR Apache-2.0",
     "repository": "https://github.com/serde-rs/serde",
     "license_files": [
-      "packaging/licenses/serde-1.0.229/LICENSE-APACHE",
-      "packaging/licenses/serde-1.0.229/LICENSE-MIT"
+      "packaging/licenses/serde-1.0.230/LICENSE-APACHE",
+      "packaging/licenses/serde-1.0.230/LICENSE-MIT"
     ]
   },
   {
     "name": "serde_core",
-    "version": "1.0.229",
+    "version": "1.0.230",
     "license": "MIT OR Apache-2.0",
     "repository": "https://github.com/serde-rs/serde",
     "license_files": [
-      "packaging/licenses/serde_core-1.0.229/LICENSE-APACHE",
-      "packaging/licenses/serde_core-1.0.229/LICENSE-MIT"
+      "packaging/licenses/serde_core-1.0.230/LICENSE-APACHE",
+      "packaging/licenses/serde_core-1.0.230/LICENSE-MIT"
     ]
   },
   {
     "name": "serde_derive",
-    "version": "1.0.229",
+    "version": "1.0.230",
     "license": "MIT OR Apache-2.0",
     "repository": "https://github.com/serde-rs/serde",
     "license_files": [
-      "packaging/licenses/serde_derive-1.0.229/LICENSE-APACHE",
-      "packaging/licenses/serde_derive-1.0.229/LICENSE-MIT"
+      "packaging/licenses/serde_derive-1.0.230/LICENSE-APACHE",
+      "packaging/licenses/serde_derive-1.0.230/LICENSE-MIT"
     ]
   },
   {
     "name": "serde_json",
-    "version": "1.0.151",
+    "version": "1.0.157",
     "license": "MIT OR Apache-2.0",
     "repository": "https://github.com/serde-rs/json",
     "license_files": [
-      "packaging/licenses/serde_json-1.0.151/LICENSE-APACHE",
-      "packaging/licenses/serde_json-1.0.151/LICENSE-MIT"
+      "packaging/licenses/serde_json-1.0.157/LICENSE-APACHE",
+      "packaging/licenses/serde_json-1.0.157/LICENSE-MIT"
     ]
   },
   {

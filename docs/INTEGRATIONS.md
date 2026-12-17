@@ -65,7 +65,7 @@ When `/usr/share/omarchy/bin/omarchy-theme-color` exists, Stet runs:
 omarchy-theme-color --file ~/.local/state/omarchy/current/theme/colors.toml --all
 ```
 
-It prints every resolved key and value, tab-separated and sorted by key (for example `accent	#a86660`), with every alias and fallback applied: the same cascade the Omarchy templates use. It took about 8 ms on this machine (technical critique). A Rust port of the cascade is used only when the script is missing. Stet supplies its own `accent` fallback, because the script has none.
+It prints every resolved key and value, tab-separated and sorted by key (for example `accent	#a86660`), with every alias and fallback applied: the same cascade the Omarchy templates use. It took about 8 ms on this machine (technical critique). A Rust port of the cascade is used only when the script is missing. Since Omarchy 4.6 (seen in 4.6.1) the script fills a missing `accent` from `color4`, and so does the port; with neither, Stet supplies its own.
 
 Resolved keys: `mode`, `accent`, `selection`, `selection_background`, `selection_foreground`, `muted`, `cursor`, `background`, `dark_background`, `darker_background`, `lighter_background`, `foreground`, `dark_foreground`, `light_foreground`, `bright_foreground`, `red`, `yellow`, `orange`, `green`, `cyan`, `blue`, `magenta`, `brown`, `bright_*`, plus the aliases `purple`, `color0`–`color15` and the legacy short names. Mode precedence: the `mode` key, then `theme_type`, then a `light.mode` file next to `colors.toml`, then background luminance, then dark. All 22 built-in themes set `mode` (17 dark, 5 light).
 

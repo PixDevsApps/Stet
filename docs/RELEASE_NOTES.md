@@ -5,6 +5,8 @@ Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 ## Unreleased
 
 - **Easier to find in app launchers and software centres.** Stet's launcher entry and AppStream data also match *programming*, *markdown*, *regex*, *keyboard*, *autosave* and *omarchy*, and the software centre's links now lead to Stet's page and the user guide at pixdevs.com.
+- Outside Omarchy and in the Flatpak, a theme without an accent colour gets the one Omarchy 4.6 gives it (its `color4`).
+- The JSON library is updated to a version without three known security problems; none of them was found to affect Stet.
 
 ## 1.7.1 — 2026-11-14
 

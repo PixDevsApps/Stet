@@ -256,6 +256,21 @@ fn accent_falls_back_to_blue_then_the_builtin_accent() {
 }
 
 #[test]
+fn the_resolved_accent_falls_back_to_color4() {
+    let accent = |pairs| resolve_colors(&colors(pairs)).remove("accent");
+    assert_eq!(accent(&[("blue", "#0000ff")]).as_deref(), Some("#0000ff"));
+    assert_eq!(
+        accent(&[("blue", "#0000ff"), ("color4", "#0000aa")]).as_deref(),
+        Some("#0000aa")
+    );
+    assert_eq!(
+        accent(&[("accent", "#ff00ff"), ("color4", "#0000aa")]).as_deref(),
+        Some("#ff00ff")
+    );
+    assert_eq!(accent(&[("background", "#101010")]), None);
+}
+
+#[test]
 fn legacy_theme_fills_every_key() {
     let palette = Palette::from_colors(&colors(LEGACY));
     assert_eq!(palette.mode, Mode::Dark);

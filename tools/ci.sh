@@ -54,7 +54,9 @@ if $ui; then
         # to fail (it shows the stall ADR-014 avoids); run them by hand.
         [[ $name == preview* || $name == perf-* ]] && continue
         log=.local/selftest-$name.log
-        if ! tools/headless.sh "$display" target/debug/stet --self-test "$script" >"$log" 2>&1; then
+        # Twice headless.sh's limit: large.stet-test takes over four minutes on a busy machine.
+        if ! STET_HEADLESS_TIMEOUT=${STET_HEADLESS_TIMEOUT:-600} \
+            tools/headless.sh "$display" target/debug/stet --self-test "$script" >"$log" 2>&1; then
             grep -v '^ok ' "$log" >&2 || true
             echo "self-test $name failed; see $log" >&2
             exit 1

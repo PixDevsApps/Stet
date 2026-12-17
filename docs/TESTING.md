@@ -2,7 +2,7 @@
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
-Synced: 2026-11-13
+Synced: 2026-12-17
 
 The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). Dated entries describe the state at that date; newer entries take precedence.
 
@@ -11,6 +11,18 @@ The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). 
 ## Evidence log
 
 Dated test and acceptance results go here, newest first. Spike results go to `docs/spikes/` and are linked from [RESEARCH.md](RESEARCH.md#m0-spike-results).
+
+### 2026-12-17 — The crate updates and the accent fallback
+
+Run by the agent on the development machine (Omarchy 4.6.1, GTK 4.24.2), 2026-12-16 and 2026-12-17. Headless runs on Broadway display 9; no `gtk4-broadwayd` was left. No live check was run.
+
+| Command | Result |
+| --- | --- |
+| `bash tools/ci.sh --ui` on `82211a3` (2026-12-16; only `AGENTS.md` and OPERATING.md edited) | **Failed** in `cargo test`: `builtin_resolver_matches_omarchy_theme_color`, the `accent` missing from the built-in resolver's palette. |
+| `cargo deny --locked check` on the same tree | **Failed:** RUSTSEC-2026-0649, -0650 and -0659 in `serde_json` 1.0.151; `pin-project-lite` 0.2.17, `serde`, `serde_core` and `serde_derive` 1.0.229 yanked. |
+| The 52 UI scripts of `tools/ci.sh --ui` on the same tree, other builds running | 51 passed; `large` was stopped by the 300 s limit at step 73. Alone, `large` then passed 3 of 3 (106/106) in 262, 281 and 260 s. |
+| `STET_CI_DISPLAY=9 bash tools/ci.sh --ui` with the fixes (2026-12-17, 00:47–01:03) | **Pass:** fmt, the crate-list and link checks, Clippy `-D warnings` with and without `selftest`, tests (`stet` 64, `stet-domain` 507 with 9 ignored, `stet-infrastructure` 232 with 5 ignored, 1 doc test; `stet` without `selftest` 54), rustdoc, `cargo deny` ok, build, smoke run `first-frame 111.3`, 52 self-test scripts with 4,789 steps. |
+| `cargo +1.92 check --workspace --all-targets --locked` with the fixes | **Pass.** |
 
 ### 2026-11-14 — 1.7.1: a flaky crash test
 

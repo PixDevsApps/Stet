@@ -4,11 +4,22 @@ Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
 Source: the plan the user approved on 2026-09-30 (`~/.claude/plans/i-want-to-create-vivid-donut.md`, outside the repository). This file is its canonical repository form.
 
-Synced: 2026-11-17
+Synced: 2026-12-17
 
 The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). Dated entries describe the state at that date; newer entries take precedence.
 
 ---
+
+## serde_json advisories, the accent fallback and Dependabot's cargo-deny bump — 2026-12-17
+
+Asked on 2026-12-16 to "check the repo for issues etc.", the agent found no open issues or discussions on GitHub and one PR, Dependabot's #2 (`EmbarkStudios/cargo-deny-action` 2.1.1 → 2.1.5, pinned to the commit of its `v2.1.5` tag). The checks on `main` had turned red since the last run. Shown the findings, the user said "yes, fix it all, merge the PR and push" (authorization log, 2026-12-17).
+
+- **(P1, Done 2026-12-17) `cargo deny` failed on `main`:** `serde_json` 1.0.151 has RUSTSEC-2026-0649, -0650 and -0659 (published 2026-12-06), and `serde`, `serde_core` and `serde_derive` 1.0.229 and `pin-project-lite` 0.2.17 are yanked. Updated only these: `serde_json` 1.0.157, `serde*` 1.0.230, `pin-project-lite` 0.2.19, with the Flatpak's crate list and the license records regenerated. No way to reach the three problems was found in Stet: the first two concern `RawValue`, whose `raw_value` feature isn't enabled, and the third maps with `bool` keys, which Stet doesn't read. So no release was made for it; 1.7.0's packages still contain 1.0.151.
+- **(P2, Done 2026-12-17) `builtin_resolver_matches_omarchy_theme_color` failed on Omarchy 4.6.1**, whose `omarchy-theme-color` fills a missing `accent` from `color4`. The built-in resolver does the same now, with a domain test. Users see a difference only outside Omarchy or in the Flatpak, with a theme that has no `accent` and whose `blue` and `color4` differ. GitHub's CI can't catch such drift: the test is skipped where Omarchy isn't installed.
+- **(P3, Done 2026-12-17) `large.stet-test` ran into `tools/headless.sh`'s 300 s limit** on 2026-12-16, on a machine busy with other builds: it was stopped at step 73 of 106. Alone it then passed 3 of 3 runs in 260 to 282 s. `tools/ci.sh --ui` now gives each script 600 s (`STET_HEADLESS_TIMEOUT` overrides it).
+- **Dependabot alerts** were off on `PixDevsApps/Stet`, so nothing announced the advisories; they are on now (`gh api`: 204). Dependabot still opens pull requests only for the actions, as `.github/dependabot.yml` says.
+
+**Checks:** `bash tools/ci.sh --ui` passed on this tree, 52 of 52 scripts and 4,789 steps ([TESTING.md](TESTING.md#2026-12-17--the-crate-updates-and-the-accent-fallback)). No version bump, tag, package or Flatpak (not asked for).
 
 ## Community files, security policy and SEO — 2026-11-17
 
@@ -480,6 +491,9 @@ M0 status on 2026-09-30:
 | 2026-11-17 | Commit on `main` the SEO changes (the `.desktop` and metainfo keywords and links, the README's and CONTRIBUTING's first sentences, the desktop entry's test, INTEGRATIONS, the release notes) and their record; push `main`, this row included. No version bump, tag or release (not asked for) | Authorized by the user in chat: "Please commit an dpush" | Performed 2026-11-17 ([entry](#community-files-security-policy-and-seo--2026-11-17)): `main` pushed with this record |
 | 2026-11-17 | Upload the banner as `PixDevsApps/Stet`'s social preview through the user's Chrome (Settings → Social preview). No commit or push | Authorized by the user in chat: "Please upload it" | Performed 2026-11-17 ([entry](#community-files-security-policy-and-seo--2026-11-17)) |
 | 2026-11-17 | Commit on `main` the record of the social preview (PLAN.md only); push `main`, this row included. The banner stays out of the README (not asked for) | Authorized by the user in chat: "Please commit and push" | Performed 2026-11-17: `main` pushed with this record |
+| 2026-12-17 | Commit on `main` the crate updates, the accent fallback, the self-tests' time limit and their record; push `main`. No version bump, tag or release (not asked for) | Authorized by the user in chat: "yes, fix it all, merge the PR and push" | Authorized; see the [entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17) |
+| 2026-12-17 | Merge Dependabot's PR #2 (`cargo-deny-action` 2.1.5) into `main` once its checks pass, after a rebase if needed | The same | Authorized; see the [entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17) |
+| 2026-12-17 | Turn on Dependabot alerts for `PixDevsApps/Stet` | The same ("fix it all", the alerts being off among the findings) | Authorized; see the [entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17) |
 | — | `makepkg`, `pacman -S`/`-U`, `cargo install` | Not authorized on 2026-09-30 | Since 2026-10-01 local package builds and user-local test installs are covered by the standing authorization; a system-wide `pacman -U` stays the user's step |
 
 An authorization covers only what it names ([OPERATING.md](OPERATING.md#authorization-gates)).

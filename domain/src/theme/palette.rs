@@ -129,6 +129,7 @@ pub fn resolve_colors(raw: &BTreeMap<String, String>) -> BTreeMap<String, String
     for (ansi, name) in ANSI_NAMES {
         colors.fill(ansi, colors.first(&[name]));
     }
+    colors.fill("accent", colors.first(&["color4"]));
     for (name, short) in SHORT_NAMES {
         if let Some(value) = colors.first(&[name]) {
             colors.set(short, Some(value));
