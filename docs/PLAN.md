@@ -21,6 +21,8 @@ Asked on 2026-12-16 to "check the repo for issues etc.", the agent found no open
 
 **Checks:** `bash tools/ci.sh --ui` passed on this tree, 52 of 52 scripts and 4,789 steps ([TESTING.md](TESTING.md#2026-12-17--the-crate-updates-and-the-accent-fallback)). No version bump, tag, package or Flatpak (not asked for).
 
+**On GitHub:** the fixes are `6ad91f4`, pushed to `main`; its CI run ([49937703910](https://github.com/PixDevsApps/Stet/actions/runs/49937703910)) passed. After `@dependabot rebase` the four checks of PR #2 passed on `07ee420` ([49937837332](https://github.com/PixDevsApps/Stet/actions/runs/49937837332)), and it was rebase-merged as `45598f9`.
+
 ## Community files, security policy and SEO — 2026-11-17
 
 The user, showing GitHub's community health for Stet (3 of 6 recommended files, 57 %; missing a code of conduct, an issue template and a pull request template): "Let's update the Community health, the same way as we did with Sealwax". Sealwax's commit `72ce006` (2026-11-14) was the model, adapted to Stet:
@@ -491,9 +493,9 @@ M0 status on 2026-09-30:
 | 2026-11-17 | Commit on `main` the SEO changes (the `.desktop` and metainfo keywords and links, the README's and CONTRIBUTING's first sentences, the desktop entry's test, INTEGRATIONS, the release notes) and their record; push `main`, this row included. No version bump, tag or release (not asked for) | Authorized by the user in chat: "Please commit an dpush" | Performed 2026-11-17 ([entry](#community-files-security-policy-and-seo--2026-11-17)): `main` pushed with this record |
 | 2026-11-17 | Upload the banner as `PixDevsApps/Stet`'s social preview through the user's Chrome (Settings → Social preview). No commit or push | Authorized by the user in chat: "Please upload it" | Performed 2026-11-17 ([entry](#community-files-security-policy-and-seo--2026-11-17)) |
 | 2026-11-17 | Commit on `main` the record of the social preview (PLAN.md only); push `main`, this row included. The banner stays out of the README (not asked for) | Authorized by the user in chat: "Please commit and push" | Performed 2026-11-17: `main` pushed with this record |
-| 2026-12-17 | Commit on `main` the crate updates, the accent fallback, the self-tests' time limit and their record; push `main`. No version bump, tag or release (not asked for) | Authorized by the user in chat: "yes, fix it all, merge the PR and push" | Authorized; see the [entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17) |
-| 2026-12-17 | Merge Dependabot's PR #2 (`cargo-deny-action` 2.1.5) into `main` once its checks pass, after a rebase if needed | The same | Authorized; see the [entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17) |
-| 2026-12-17 | Turn on Dependabot alerts for `PixDevsApps/Stet` | The same ("fix it all", the alerts being off among the findings) | Authorized; see the [entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17) |
+| 2026-12-17 | Commit on `main` the crate updates, the accent fallback, the self-tests' time limit and their record; push `main`. No version bump, tag or release (not asked for) | Authorized by the user in chat: "yes, fix it all, merge the PR and push" | Performed 2026-12-17 ([entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17)): `6ad91f4` pushed, then this record |
+| 2026-12-17 | Merge Dependabot's PR #2 (`cargo-deny-action` 2.1.5) into `main` once its checks pass, after a rebase if needed | The same | Performed 2026-12-17 ([entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17)): rebased by Dependabot onto `6ad91f4`, its four checks passed, rebase-merged as `45598f9` |
+| 2026-12-17 | Turn on Dependabot alerts for `PixDevsApps/Stet` | The same ("fix it all", the alerts being off among the findings) | Performed 2026-12-17 ([entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17)) |
 | — | `makepkg`, `pacman -S`/`-U`, `cargo install` | Not authorized on 2026-09-30 | Since 2026-10-01 local package builds and user-local test installs are covered by the standing authorization; a system-wide `pacman -U` stays the user's step |
 
 An authorization covers only what it names ([OPERATING.md](OPERATING.md#authorization-gates)).
