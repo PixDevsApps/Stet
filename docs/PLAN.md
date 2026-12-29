@@ -4,7 +4,7 @@ Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
 Source: the plan the user approved on 2026-09-30 (`~/.claude/plans/i-want-to-create-vivid-donut.md`, outside the repository). This file is its canonical repository form.
 
-Synced: 2026-12-17
+Synced: 2026-12-29
 
 The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). Dated entries describe the state at that date; newer entries take precedence.
 
@@ -496,6 +496,7 @@ M0 status on 2026-09-30:
 | 2026-12-17 | Commit on `main` the crate updates, the accent fallback, the self-tests' time limit and their record; push `main`. No version bump, tag or release (not asked for) | Authorized by the user in chat: "yes, fix it all, merge the PR and push" | Performed 2026-12-17 ([entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17)): `6ad91f4` pushed, then this record |
 | 2026-12-17 | Merge Dependabot's PR #2 (`cargo-deny-action` 2.1.5) into `main` once its checks pass, after a rebase if needed | The same | Performed 2026-12-17 ([entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17)): rebased by Dependabot onto `6ad91f4`, its four checks passed, rebase-merged as `45598f9` |
 | 2026-12-17 | Turn on Dependabot alerts for `PixDevsApps/Stet` | The same ("fix it all", the alerts being off among the findings) | Performed 2026-12-17 ([entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17)) |
+| 2026-12-29 | Commit on `main` the shortened AGENTS.md and OPERATING.md (the release history left to this file, the reading list by task, the workflow steps condensed), this row included. No push, version bump, tag or release (not asked for) | Authorized by the user in chat: "yes, go through the changes and commit what's ready", after being told of the uncommitted changes in this repository | Performed 2026-12-29: every step of `bash tools/ci.sh` passed except `cargo deny`, which now reports the locked `field-offset` as yanked; that comes from the crate index, not this change, and is left for the user |
 | — | `makepkg`, `pacman -S`/`-U`, `cargo install` | Not authorized on 2026-09-30 | Since 2026-10-01 local package builds and user-local test installs are covered by the standing authorization; a system-wide `pacman -U` stays the user's step |
 
 An authorization covers only what it names ([OPERATING.md](OPERATING.md#authorization-gates)).

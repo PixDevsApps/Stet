@@ -14,15 +14,9 @@ There is one project memory: the Markdown in this repository. [PLAN.md](PLAN.md)
 
 ## Work cycle
 
-For every piece of work:
+Check the current milestone, follow-ups and dependencies in PLAN.md.
 
-1. Read the current milestone and follow-ups in PLAN.md and confirm the dependencies are done.
-2. Keep the slice small; the app stays runnable after it.
-3. Implement with tests (see [TESTING.md](TESTING.md)).
-4. Run `bash tools/ci.sh`; run GTK programs only through `tools/headless.sh <display> <cmd...>`.
-5. Record evidence exactly as run: date, command, environment, numbers, caveats.
-6. Update every affected doc in the same change.
-7. Add a dated entry to PLAN.md when the state of the milestone changes.
+A change is complete when the app stays runnable, the change is small and covered by [tests](TESTING.md), and `bash tools/ci.sh` has passed. Run GTK programs only through `tools/headless.sh <display> <cmd...>`. Record the actual date, command, environment, numbers and caveats. Update affected docs with the change and add a dated PLAN.md entry when milestone state changes.
 
 Bugs and follow-ups found along the way go into PLAN.md with a priority, not into `TODO` comments.
 
