@@ -243,12 +243,12 @@
   },
   {
     "name": "field-offset",
-    "version": "0.3.6",
+    "version": "0.3.8",
     "license": "MIT OR Apache-2.0",
     "repository": "https://github.com/Diggsey/rust-field-offset",
     "license_files": [
-      "packaging/licenses/field-offset-0.3.6/LICENSE-APACHE",
-      "packaging/licenses/field-offset-0.3.6/LICENSE-MIT"
+      "packaging/licenses/field-offset-0.3.8/LICENSE-APACHE",
+      "packaging/licenses/field-offset-0.3.8/LICENSE-MIT"
     ]
   },
   {

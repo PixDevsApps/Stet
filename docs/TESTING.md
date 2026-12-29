@@ -12,6 +12,16 @@ The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). 
 
 Dated test and acceptance results go here, newest first. Spike results go to `docs/spikes/` and are linked from [RESEARCH.md](RESEARCH.md#m0-spike-results).
 
+### 2026-12-29 — The field-offset update
+
+Run by the agent on the development machine, with the build output outside the repository (`CARGO_TARGET_DIR`). No GTK program and no live check was run; `--ui` was not run.
+
+| Command | Result |
+| --- | --- |
+| `bash tools/ci.sh` with only the docs edited | **Failed** in `cargo deny`: `field-offset` 0.3.6 is yanked. Every step before it passed. |
+| `bash tools/ci.sh` with `field-offset` 0.3.8 and the regenerated records | **Pass:** 858 tests, 0 failed; `cargo deny` ok. |
+| `cargo +1.92 check --workspace --all-targets --locked` with the update | **Pass.** |
+
 ### 2026-12-17 — The crate updates and the accent fallback
 
 Run by the agent on the development machine (Omarchy 4.6.1, GTK 4.24.2), 2026-12-16 and 2026-12-17. Headless runs on Broadway display 9; no `gtk4-broadwayd` was left. No live check was run.
