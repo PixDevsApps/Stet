@@ -20,6 +20,11 @@ Run by the agent on the development machine after the user's authorization, head
 | --- | --- |
 | `bash tools/ci.sh` on the release's tree; `appstreamcli validate --no-net` on the metainfo with its 1.8.1 entry | **Pass.** |
 | The 53 UI scripts and the smoke run | **Pass,** 53 of 53, 4,883 steps; first frame 114.1 ms (debug). |
+| `bash tools/container-test.sh` on `v1.8.1` (`d1b4c21`) | **Pass:** no build path in `/usr/bin/stet`; `stet 1.8.1-1` installed in a clean `archlinux:base` container, `pacman -Qkk` 411 files, 0 altered, first frame 207.7 ms headless, uninstalling kept the user's state. 3,316,372 bytes, SHA-256 `796b5432744e369ef825029d3e1d7b1f9b4aa23ef16616531907c08e50d144fc`. |
+| `python3 tools/flatpak.py build`, `site`, `publish` on `v1.8.1` | **Pass:** `/app/bin/stet` 7,572,400 bytes; OSTree commit `8009d949d3ac…`; the `.flatpakref` unchanged (SHA-256 `13f4beef…`); pushed as `90f14ed`, Pages `built`. |
+| A scratch Flatpak installation: the published 1.8.0 installed before `publish`, `flatpak --user update` after it, then a headless run with `greeter.blood` and `--version` | **Pass:** updated to 1.8.1 at the first try, first frame 109.5 ms. |
+| GitHub CI run 53164133850 on `d1b4c21` | **Pass,** all four jobs. |
+| `gh release create v1.8.1 …`; `gh api …/releases/latest`; `cargo test -p stet-infrastructure updates::tests::github -- --ignored` | Published 16:16:49 UTC, not a draft or pre-release; GitHub's SHA-256 of both files equals the local files'; "the latest release is 1.8.1". Neither file was downloaded. |
 
 ### 2027-01-01 — The flaky column test
 

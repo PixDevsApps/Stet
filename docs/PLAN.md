@@ -14,7 +14,12 @@ The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). 
 
 The user, once the Arch package's home folder path and the flaky `column.stet-test` were fixed and pushed: "release it as 1.8.1" (authorization log, same date). Both fixes are described under [Blood's follow-ups](#blood-highlighting-and-language-support--2027-01-01). Stet itself is unchanged.
 
-**Release:** recorded below as it is done.
+**Release** ([TESTING.md](TESTING.md#2027-01-01--181-no-build-paths-in-the-arch-package)): the commit `d1b4c21` with the annotated tag `v1.8.1` on it.
+- **The package**, `stet-1.8.1-1-x86_64.pkg.tar.zst` (3,316,372 bytes, SHA-256 `796b5432…`), holds no build path, passed the fresh-install test in the container (411 files, first frame 207.7 ms) and is in `.local/release/`, also as `stet-x86_64.pkg.tar.zst`.
+- **The Flatpak** (OSTree commit `8009d949d3ac…`) was pushed to `PixDevsApps/stet-flatpak` as `90f14ed`. A scratch Flatpak installation with the published 1.8.0 was updated to it with `flatpak update`, signature checks on, and started headless with a Blood file (first frame 109.5 ms).
+- **On GitHub:** `main` and `v1.8.1` pushed; CI run 53164133850 passed all four jobs; the release [Stet 1.8.1](https://github.com/PixDevsApps/Stet/releases/tag/v1.8.1) published 16:16 UTC with both files, whose SHA-256 equal the local files'. It is the latest release.
+
+**Not verified:** 1.8.1 in the live session. The package is not installed on the user's computer (not named).
 
 ## Blood: highlighting and language support — 2027-01-01
 
@@ -531,7 +536,7 @@ M0 status on 2026-09-30:
 | 2027-01-01 | Copy `blood.lang` to the user's `~/.local/share/gtksourceview-5/language-specs/`, for the installed 1.7.0 | The same | Performed 2027-01-01: GtkSourceView finds it for `.blood`. It wins over the bundled definition, also after an update, until the user deletes it |
 | 2027-01-01 | Commit on `main` the Arch package's build without the builder's home folder, with its check and records, and push it, this row included. No version bump, tag, package or release (to go out with the next release) | Authorized by the user in chat: "yes, commit and push it" | Performed 2027-01-01 |
 | 2027-01-01 | Commit on `main` the fix of the flaky `column.stet-test` with its records, and push it, this row included. No version bump, tag, package or release | Authorized by the user in chat: "yes, commit and push it" | Performed 2027-01-01 |
-| 2027-01-01 | Stet 1.8.1: the version commit on `main` and the annotated tag `v1.8.1`; `makepkg` and the fresh-install test in the container; the Flatpak built from the tag, `site` and `publish` to `PixDevsApps/stet-flatpak`; push `main` and `v1.8.1`; the GitHub release v1.8.1 with `stet-x86_64.pkg.tar.zst` and `io.github.pixdevsapps.Stet.flatpakref`; commit and push the records of it. No system-wide install (not named) | Authorized by the user in chat: "release it as 1.8.1" | In progress |
+| 2027-01-01 | Stet 1.8.1: the version commit on `main` and the annotated tag `v1.8.1`; `makepkg` and the fresh-install test in the container; the Flatpak built from the tag, `site` and `publish` to `PixDevsApps/stet-flatpak`; push `main` and `v1.8.1`; the GitHub release v1.8.1 with `stet-x86_64.pkg.tar.zst` and `io.github.pixdevsapps.Stet.flatpakref`; commit and push the records of it. No system-wide install (not named) | Authorized by the user in chat: "release it as 1.8.1" | Performed 2027-01-01 ([entry](#stet-181-no-build-paths-in-the-arch-package--2027-01-01)): `d1b4c21` tagged `v1.8.1`; the package built and tested; the Flatpak built, published (`90f14ed`) and updated to from 1.8.0 in a scratch installation; `main` and the tag pushed; the release created with both files; then this record pushed |
 | — | `makepkg`, `pacman -S`/`-U`, `cargo install` | Not authorized on 2026-09-30 | Since 2026-10-01 local package builds and user-local test installs are covered by the standing authorization; a system-wide `pacman -U` stays the user's step |
 
 An authorization covers only what it names ([OPERATING.md](OPERATING.md#authorization-gates)).
