@@ -87,6 +87,11 @@
   </screenshots>
 
   <releases>
+    <release version="1.8.1" date="2027-01-01">
+      <description>
+        <p>No change to Stet itself: the Arch package's program no longer contains the path of the folder it was built in.</p>
+      </description>
+    </release>
     <release version="1.8.0" date="2027-01-01">
       <description>
         <p>Files in the Blood programming language are recognised and highlighted, with their comment keys and indentation; outside Omarchy, a theme without an accent colour gets the one Omarchy gives it.</p>

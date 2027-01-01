@@ -1,4 +1,4 @@
-# Release status: Stet 1.8.0
+# Release status: Stet 1.8.1
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
@@ -37,6 +37,8 @@ The M9 exit criteria ([the plan history](history/PLAN-to-1.0.md#m9--polish-qa-an
 **1.7.1 (2026-11-14)** changes only a test and the CI workflow: the crash-safety test `kill_9_never_leaves_a_dangling_reference` no longer fails when its first victims are killed before they write anything, and CI uses `actions/checkout` 7.0.1 (Dependabot's PR #1) ([release notes](RELEASE_NOTES.md#171--2026-11-14), [PLAN.md](PLAN.md#stet-171-dependabots-actionscheckout-bump-and-a-flaky-crash-test--2026-11-14)). Not tagged; no package or Flatpak.
 
 **1.8.0 (2027-01-01)** adds highlighting and language support for Blood, at the user's request ([ADR-021](DECISIONS.md#adr-021--language-definitions-bundled-with-stet-2027-01-01), [release notes](RELEASE_NOTES.md#180--2027-01-01), [PLAN.md](PLAN.md#blood-highlighting-and-language-support--2027-01-01)). It is the first release with the crate updates and the accent fallback of December 2026. Checked headless: `bash tools/ci.sh` and the 53 UI scripts. `quick-open` failed in the full run because of a random number in its own test folder, and passes with the test fixed; `column` still fails now and then on a busy machine, with and without this change ([TESTING.md](TESTING.md#2027-01-01--180-blood-the-crate-updates-and-the-accent-fallback)). It is the [v1.8.0 release](https://github.com/PixDevsApps/Stet/releases/tag/v1.8.0), built from `v1.8.0` (`44ac8c8`), with the package (SHA-256 `22f23b89341021ffe57ebb81f2a00237792c583c9636078eaf09e5d43854aa7b`), which passed the container's fresh-install test, and the Flatpak's `.flatpakref`.
+
+**1.8.1 (2027-01-01)** changes only how the Arch package is built and a test: the packaged program no longer contains the path of the home folder it was built in, and `column.stet-test` no longer fails on a busy machine ([release notes](RELEASE_NOTES.md#181--2027-01-01), [PLAN.md](PLAN.md#stet-181-no-build-paths-in-the-arch-package--2027-01-01)). Checked headless with `bash tools/ci.sh` and the 53 UI scripts ([TESTING.md](TESTING.md#2027-01-01--181-no-build-paths-in-the-arch-package)).
 
 ## Milestones
 

@@ -10,6 +10,12 @@ The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). 
 
 ---
 
+## Stet 1.8.1: no build paths in the Arch package — 2027-01-01
+
+The user, once the Arch package's home folder path and the flaky `column.stet-test` were fixed and pushed: "release it as 1.8.1" (authorization log, same date). Both fixes are described under [Blood's follow-ups](#blood-highlighting-and-language-support--2027-01-01). Stet itself is unchanged.
+
+**Release:** recorded below as it is done.
+
 ## Blood: highlighting and language support — 2027-01-01
 
 The user set up the Blood programming language on this computer and, told that Stet shows `.blood` files as plain text, said: "Try writing basic highlighting for Stet. And develop it to support Blood. Start in a new thread in Stets folder, /mnt/Lagring/Projects/linux-apps/notes".
@@ -29,8 +35,8 @@ The user set up the Blood programming language on this computer and, told that S
 
 **Follow-ups:**
 - **(P3, Done 2027-01-01 in 1.8.0) `quick-open.stet-test` failed about one run in three**, before this change too: the open document's temporary folder has a random number in its name, and its digits could match the query `f1999`, which then rightly ranked the open document first. The test now types `genf1999`; Stet itself is unchanged.
-- **(P3, Done 2027-01-01, after 1.8.0) `column.stet-test` failed now and then on a busy machine**: steps 74 and 75 (`assert-hit-test 1` and `2`), with and without this change. The user: "fix the flaky column test". The test measured a new tab before its first frame, and Stet's exact tab stops ([ADR-015](DECISIONS.md)) are set when the tab is laid out for that frame. It now waits for two frames; Stet itself is unchanged, as nobody can click in a tab that isn't drawn yet.
-- **(P3, Done 2027-01-01, after 1.8.0) The Arch package's binary named the build machine's home folder** in the paths of the crates' panic messages (`/home/<user>/.cargo/registry/…`), as 1.7.0's did. The user: "fix the home folder path in the Arch package". The PKGBUILD now maps those paths to `/usr/src`, as the Flatpak's build does, and `tools/container-test.sh` fails on a binary that holds them. 1.8.0's published package is unchanged; the next release has the fix.
+- **(P3, Done 2027-01-01, in 1.8.1) `column.stet-test` failed now and then on a busy machine**: steps 74 and 75 (`assert-hit-test 1` and `2`), with and without this change. The user: "fix the flaky column test". The test measured a new tab before its first frame, and Stet's exact tab stops ([ADR-015](DECISIONS.md)) are set when the tab is laid out for that frame. It now waits for two frames; Stet itself is unchanged, as nobody can click in a tab that isn't drawn yet.
+- **(P3, Done 2027-01-01, in 1.8.1) The Arch package's binary named the build machine's home folder** in the paths of the crates' panic messages (`/home/<user>/.cargo/registry/…`), as 1.7.0's did. The user: "fix the home folder path in the Arch package". The PKGBUILD now maps those paths to `/usr/src`, as the Flatpak's build does, and `tools/container-test.sh` fails on a binary that holds them. 1.8.0's published package is unchanged; 1.8.1 has the fix.
 - **(Later, the user's decision 2027-01-01) The language server**, `blood lsp`: errors while typing, hover, go to definition, symbols and folding (no completion, rename or find references yet). A new subsystem, so it is on the Later list in [Scope control](#scope-control); to wait until Blood is more stable.
 
 ## serde_json advisories, the accent fallback and Dependabot's cargo-deny bump — 2026-12-17
@@ -525,6 +531,7 @@ M0 status on 2026-09-30:
 | 2027-01-01 | Copy `blood.lang` to the user's `~/.local/share/gtksourceview-5/language-specs/`, for the installed 1.7.0 | The same | Performed 2027-01-01: GtkSourceView finds it for `.blood`. It wins over the bundled definition, also after an update, until the user deletes it |
 | 2027-01-01 | Commit on `main` the Arch package's build without the builder's home folder, with its check and records, and push it, this row included. No version bump, tag, package or release (to go out with the next release) | Authorized by the user in chat: "yes, commit and push it" | Performed 2027-01-01 |
 | 2027-01-01 | Commit on `main` the fix of the flaky `column.stet-test` with its records, and push it, this row included. No version bump, tag, package or release | Authorized by the user in chat: "yes, commit and push it" | Performed 2027-01-01 |
+| 2027-01-01 | Stet 1.8.1: the version commit on `main` and the annotated tag `v1.8.1`; `makepkg` and the fresh-install test in the container; the Flatpak built from the tag, `site` and `publish` to `PixDevsApps/stet-flatpak`; push `main` and `v1.8.1`; the GitHub release v1.8.1 with `stet-x86_64.pkg.tar.zst` and `io.github.pixdevsapps.Stet.flatpakref`; commit and push the records of it. No system-wide install (not named) | Authorized by the user in chat: "release it as 1.8.1" | In progress |
 | — | `makepkg`, `pacman -S`/`-U`, `cargo install` | Not authorized on 2026-09-30 | Since 2026-10-01 local package builds and user-local test installs are covered by the standing authorization; a system-wide `pacman -U` stays the user's step |
 
 An authorization covers only what it names ([OPERATING.md](OPERATING.md#authorization-gates)).

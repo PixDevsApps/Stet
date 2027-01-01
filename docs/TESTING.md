@@ -12,6 +12,15 @@ The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). 
 
 Dated test and acceptance results go here, newest first. Spike results go to `docs/spikes/` and are linked from [RESEARCH.md](RESEARCH.md#m0-spike-results).
 
+### 2027-01-01 — 1.8.1: no build paths in the Arch package
+
+Run by the agent on the development machine after the user's authorization, headless. The UI scripts ran side by side on six Broadway displays with `tools/ci.sh`'s limits. No live check was run.
+
+| Command | Result |
+| --- | --- |
+| `bash tools/ci.sh` on the release's tree; `appstreamcli validate --no-net` on the metainfo with its 1.8.1 entry | **Pass.** |
+| The 53 UI scripts and the smoke run | **Pass,** 53 of 53, 4,883 steps; first frame 114.1 ms (debug). |
+
 ### 2027-01-01 — The flaky column test
 
 Run by the agent on the development machine, headless on Broadway displays 71 to 78, with the debug build of `4e5cacf`. Only `tests/selftest/column.stet-test` changed.

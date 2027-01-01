@@ -2,9 +2,9 @@
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
-## Unreleased
+## 1.8.1 — 2027-01-01
 
-- The Arch package's program no longer contains the path of the home folder it was built in.
+- No change to Stet itself. The Arch package's program no longer contains the path of the home folder it was built in, and one of Stet's own tests no longer fails now and then on a busy machine.
 
 ## 1.8.0 — 2027-01-01
 
