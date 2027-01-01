@@ -95,7 +95,8 @@ column-key Escape
 # maps back to it; Alt+drag relies on that.
 action new-tab
 column-commit "\t(\"black\",\t0x000000),\n日本語 wide\nab\n"
-wait-idle-low
+# The exact tab stops (ADR-015) are set when the new tab is laid out for its first frame.
+wait-frames 2
 assert-hit-test 1
 assert-hit-test 2
 assert-hit-test 3

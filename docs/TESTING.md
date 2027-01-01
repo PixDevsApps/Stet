@@ -12,6 +12,15 @@ The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). 
 
 Dated test and acceptance results go here, newest first. Spike results go to `docs/spikes/` and are linked from [RESEARCH.md](RESEARCH.md#m0-spike-results).
 
+### 2027-01-01 — The flaky column test
+
+Run by the agent on the development machine, headless on Broadway displays 71 to 78, with the debug build of `4e5cacf`. Only `tests/selftest/column.stet-test` changed.
+
+| Command | Result |
+| --- | --- |
+| `column.stet-test` with `unpace-frames` commented out, so that Broadway paints once a second | Before: **fails** `assert-hit-test 1` and `2` in 3 of 3 runs. With `wait-frames 2` in place of `wait-idle-low`: **pass,** 3 of 3. |
+| `column.stet-test` before and after the fix, alternating, eight at a time with 22 busy processes beside them | Before: **fails** the same two steps in 22 of 40 runs. After: **pass,** 40 of 40. |
+
 ### 2027-01-01 — No build paths in the Arch package
 
 Run by the agent on the development machine, on 1.8.0's source with the changed `packaging/PKGBUILD.in`, before committing it.
