@@ -2,6 +2,10 @@
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
+## Unreleased
+
+- The Arch package's program no longer contains the path of the home folder it was built in.
+
 ## 1.8.0 — 2027-01-01
 
 - **Blood.** Files in the [Blood](https://blood-lang.org/) programming language (`.blood`) are recognised and highlighted, code inside `"${...}"` included. The comment keys use `//`, and a new Blood document indents with four spaces. It follows Blood 0.0.30.

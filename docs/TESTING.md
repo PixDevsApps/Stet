@@ -12,6 +12,15 @@ The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). 
 
 Dated test and acceptance results go here, newest first. Spike results go to `docs/spikes/` and are linked from [RESEARCH.md](RESEARCH.md#m0-spike-results).
 
+### 2027-01-01 — No build paths in the Arch package
+
+Run by the agent on the development machine, on 1.8.0's source with the changed `packaging/PKGBUILD.in`, before committing it.
+
+| Command | Result |
+| --- | --- |
+| `bash tools/container-test.sh --skip-build` with its new check, on the 1.8.0 package as released | **Fails** as it should: `/usr/bin/stet` holds the home folder. |
+| `bash tools/container-test.sh` with the changed PKGBUILD | **Pass:** no build path in `/usr/bin/stet` (the 333 crate paths now start with `/usr/src/cargo/registry`), 411 files, 0 altered, first frame 207.7 ms headless. |
+
 ### 2027-01-01 — 1.8.0: Blood, the crate updates and the accent fallback
 
 Run by the agent on the development machine after the user's authorization, headless. The UI scripts ran side by side on six Broadway displays with `tools/ci.sh`'s limits; no `gtk4-broadwayd` was left. No live check was run.

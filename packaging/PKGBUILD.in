@@ -23,6 +23,8 @@ prepare() {
 
 build() {
   cd "$srcdir/stet-$pkgver"
+  # The crates' panic messages carry their source paths: keep the builder's folders out of them.
+  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/usr/src/cargo --remap-path-prefix=$srcdir=/usr/src"
   # Without the self-test harness, which only the project's own tests use (ADR-020).
   cargo build --release --locked --offline -p stet --no-default-features
 }

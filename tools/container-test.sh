@@ -25,6 +25,18 @@ fi
 package=$(ls -t "$work"/build/stet-*.pkg.tar.zst | grep -v debug | head -n 1)
 echo "package: $package"
 
+# The binary holds no path of the machine that built it.
+binary=$(mktemp)
+trap 'rm -f -- "$binary"' EXIT
+bsdtar -xOf "$package" usr/bin/stet >"$binary"
+for path in "$HOME" "$root"; do
+    if grep -a -q -F -e "$path" "$binary"; then
+        echo "/usr/bin/stet holds $path" >&2
+        exit 1
+    fi
+done
+echo "no build path in /usr/bin/stet"
+
 docker run --rm \
     -v "$package:/pkg/$(basename "$package"):ro" \
     -v "$work/pacman-cache:/var/cache/pacman/pkg" \
