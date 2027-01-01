@@ -22,6 +22,12 @@ Run by the agent on the development machine after the user's authorization, head
 | The 53 UI scripts and the smoke run | 52 passed, `column` among them; `quick-open` **failed** 1 of 89 steps (`assert-quick-open-row 0 "gen/d19/f1999.txt"`). First frame 111.7 ms (debug). |
 | `quick-open.stet-test` 36 times on the code before this release and 36 times with it | **Fails** the same step in 11 and 14 runs: the digits of the test's random folder name can match `f1999`. |
 | The same with the test typing `genf1999` | **Pass,** 36 of 36. |
+| `bash tools/container-test.sh` on `v1.8.0` (`44ac8c8`) | **Pass:** `stet 1.8.0-1` installed in a clean `archlinux:base` container, `pacman -Qkk` 411 files, 0 altered, `stet --version` 1.8.0, first frame 207.3 ms headless, uninstalling kept the user's state. 3,313,780 bytes, SHA-256 `22f23b89341021ffe57ebb81f2a00237792c583c9636078eaf09e5d43854aa7b`. |
+| `python3 tools/flatpak.py build`, `site`, `publish` on `v1.8.0` | **Pass:** `/app/bin/stet` 7,572,400 bytes; OSTree commit `ce181208e067…`; the `.flatpakref` unchanged (SHA-256 `13f4beef…`); pushed as `8a5a261`, Pages `built`. |
+| `grep -a` for the Blood definition and a self-test command name in both packaged binaries | The definition is in both, the self-test harness in neither. |
+| `flatpak --user install` from the published `.flatpakref` into a scratch installation, then a headless run with `greeter.blood`, `--version` and `--self-test x` | **Pass:** 1.8.0 from the remote `stet`, first frame 110.6 ms, no warning about the definition; `--self-test` rejected. How the file was coloured in the Flatpak was not looked at. |
+| GitHub CI run 53150706977 on `44ac8c8` | **Pass,** all four jobs. |
+| `gh release create v1.8.0 …`; `gh api …/releases/latest`; `cargo test -p stet-infrastructure updates::tests::github -- --ignored` | Published 14:21:00 UTC, not a draft or pre-release; GitHub's SHA-256 of both files equals the local files'; "the latest release is 1.8.0". Neither file was downloaded. |
 
 ### 2027-01-01 — Blood
 
@@ -38,7 +44,7 @@ Run by the agent on the development machine (GTK 4.24.2, GtkSourceView 5.22.0, B
 | A changed `blood.lang` in a scratch `$XDG_DATA_HOME/gtksourceview-5/language-specs` | Wins over the bundled one. |
 | `cargo +1.92 check --workspace --all-targets --locked`; `cargo build --release -p stet --no-default-features`, as the packages build it | **Pass;** the definition is in the release binary. |
 
-Not verified: the Arch package and the Flatpak were not built (`glib-compile-resources` is in Arch's `glib2` and was found in the GNOME 51 SDK); Blood in the live session.
+Not verified: Blood in the live session.
 
 ### 2026-12-29 — The field-offset update
 
