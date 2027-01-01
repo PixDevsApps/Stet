@@ -1,8 +1,8 @@
-# Release status: Stet 1.7.1
+# Release status: Stet 1.8.0
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
-Synced: 2026-11-14
+Synced: 2027-01-01
 
 The M9 exit criteria ([the plan history](history/PLAN-to-1.0.md#m9--polish-qa-and-10-68-days)) are: every checklist item passes or is recorded here, no P1 bugs, and the user's sign-off. This page is the record. Evidence, with commands, dates and caveats, is in [TESTING.md](TESTING.md); decisions in [DECISIONS.md](DECISIONS.md).
 
@@ -35,6 +35,8 @@ The M9 exit criteria ([the plan history](history/PLAN-to-1.0.md#m9--polish-qa-an
 **1.7.0 (2026-11-13)** is the architecture cleanup's release, at the user's request ([ADR-020](DECISIONS.md#adr-020--code-architecture-layers-bounded-contexts-and-lints-2026-11-13), [docs/ARCHITECTURE.md](ARCHITECTURE.md), [release notes](RELEASE_NOTES.md#170--2026-11-13), [PLAN.md](PLAN.md#stet-170-the-architecture-cleanups-release--2026-11-13)): two bug fixes (restored tabs and the highlighting limits; non-UTF-8 names in Open Recent), the palette and the pickers ranking like quick open, Insert Numbers refusing numbers beyond 64 bits, and the code reorganised with no other change to what Stet does. Checked with `bash tools/ci.sh --ui` (52 of 52 scripts) on each step and with the fresh-install test of its package; the packages no longer contain the self-test harness.
 
 **1.7.1 (2026-11-14)** changes only a test and the CI workflow: the crash-safety test `kill_9_never_leaves_a_dangling_reference` no longer fails when its first victims are killed before they write anything, and CI uses `actions/checkout` 7.0.1 (Dependabot's PR #1) ([release notes](RELEASE_NOTES.md#171--2026-11-14), [PLAN.md](PLAN.md#stet-171-dependabots-actionscheckout-bump-and-a-flaky-crash-test--2026-11-14)). Not tagged; no package or Flatpak.
+
+**1.8.0 (2027-01-01)** adds highlighting and language support for Blood, at the user's request ([ADR-021](DECISIONS.md#adr-021--language-definitions-bundled-with-stet-2027-01-01), [release notes](RELEASE_NOTES.md#180--2027-01-01), [PLAN.md](PLAN.md#blood-highlighting-and-language-support--2027-01-01)). It is the first release with the crate updates and the accent fallback of December 2026. Checked headless: `bash tools/ci.sh` and the 53 UI scripts. `quick-open` failed in the full run because of a random number in its own test folder, and passes with the test fixed; `column` still fails now and then on a busy machine, with and without this change ([TESTING.md](TESTING.md#2027-01-01--blood)).
 
 ## Milestones
 

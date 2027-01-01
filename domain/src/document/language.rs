@@ -74,6 +74,7 @@ const INTERPRETERS: &[(&str, &str)] = &[
     ("Rscript", "r"),
     ("julia", "julia"),
     ("rust-script", "rust"),
+    ("blood", "blood"),
 ];
 
 /// Emacs `mode:` and Vim `ft=` values and their languages.
@@ -84,6 +85,7 @@ const MODELINES: &[(&str, &str)] = &[
     ("bash", "sh"),
     ("zsh", "sh"),
     ("rust", "rust"),
+    ("blood", "blood"),
     ("c", "c"),
     ("c++", "cpp"),
     ("cpp", "cpp"),
@@ -228,6 +230,7 @@ mod tests {
             ("#!/usr/bin/env -S deno run", "js"),
             ("#!/usr/bin/awk -f", "awk"),
             ("#!/usr/bin/env fish", "fish"),
+            ("#!/usr/bin/env -S blood run", "blood"),
             ("\u{feff}#!/bin/bash", "sh"),
         ] {
             assert_eq!(from_first_line(line), Some(id), "{line}");
@@ -251,6 +254,7 @@ mod tests {
         assert_eq!(from_first_line(";; -*- makefile -*-"), Some("makefile"));
         assert_eq!(from_first_line("// vim: set ft=rust:"), Some("rust"));
         assert_eq!(from_first_line("# vim: filetype=sh"), Some("sh"));
+        assert_eq!(from_first_line("// vim: ft=blood"), Some("blood"));
         assert_eq!(from_first_line("# -*- coding: utf-8 -*-"), None);
         assert_eq!(from_first_line("fn main() {}"), None);
     }

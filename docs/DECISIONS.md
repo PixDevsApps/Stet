@@ -2,7 +2,7 @@
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
-Synced: 2026-11-13
+Synced: 2027-01-01
 
 The repository docs are the canonical project memory ([ADR-012](#adr-012--repository-docs-as-canonical-project-memory-2026-09-30)). Dated entries describe the state at that date; newer entries and amendments take precedence.
 
@@ -34,6 +34,7 @@ ADR-001 to ADR-013 were drafted on 2026-09-30 under the working name "Notes". [A
 | 018 | Split view and compare presentation | Accepted — M7, under the standing authorization (2026-10-01) |
 | 019 | A Flatpak from Stet's own repository | Accepted — user decision, 2026-11-12: the repository `PixDevsApps/stet-flatpak` on GitHub Pages, a dedicated signing key, installs counted by the release's `.flatpakref` |
 | 020 | Code architecture: layers, bounded contexts and lints | Accepted — user decision, 2026-11-13 |
+| 021 | Language definitions bundled with Stet | Accepted — user decision, 2027-01-01; built for Blood, in 1.8.0 |
 
 ## ADR-001 — Standalone native application (2026-09-30)
 
@@ -1103,3 +1104,18 @@ Corrects the first entry where the code differs, and records the continuation th
 - **The value objects are built:** `CharOffset` and `ByteOffset` (`text::units`: an offset plus a count is an offset, two offsets give a distance, no conversion from a bare `usize`), `Anchor` (a point in both units), `Line` (0-based) and `LineNumber` (1-based, at the edges), `VisualColumn`, `TabWidth`, `RecordId`, `ViewSlot`. `TextEdit` holds a range that can't be reversed. Bytes meet characters only in `text::offset`, and GTK's integer positions only in `app/src/convert.rs`, which `clippy.toml` enforces with `disallowed-methods`.
 - **More rules the tools enforce:** `unwrap_used` outside tests, `undocumented_unsafe_blocks`, `allow_attributes` (exceptions are `#[expect(…, reason)]`), and `cargo deny` against `deny.toml` (licenses, RustSec advisories, sources). The CI workflow holds the checks to a pinned toolchain and runs the latest stable Rust as an early warning that may fail.
 - **Not done, by decision:** the window as a GObject subclass (the features already own their state and wiring); `Window`'s methods still live in `impl Window` blocks in the feature modules, each on that feature's state.
+
+## ADR-021 — Language definitions bundled with Stet (2027-01-01)
+
+**Status:** Accepted — user decision, 2027-01-01. The user asked for Blood in Stet ("Try writing basic highlighting for Stet. And develop it to support Blood"); how the definition ships was the agent's proposal, which the user confirmed ("yes to all") once it was built and tested.
+
+**Decision:**
+- Stet carries `.lang` files for languages GtkSourceView has none for, in `app/resources/language-specs/`. `app/build.rs` compiles them into the binary as a GResource with `glib-compile-resources`, and `languages::install` adds the resource folder to the default `LanguageManager` at startup, before anything asks for a language. Blood is the first.
+- The bundled folder is **last** in the search path. A definition in the user's `gtksourceview-5/language-specs` folder wins, and so does one GtkSourceView gains later.
+- Each file names the language version it follows and its source, whose license goes in THIRD_PARTY.md. `tools/ci.sh` validates the files against GtkSourceView's schema when `xmllint` is installed.
+
+**Reason:** a resource needs no path, so the Arch package, the Flatpak, a `cargo build` and the self-tests all find it the same way, and no packaging file changes. GtkSourceView ships its own definitions so. Blood is pre-alpha: Stet can follow it in its own releases.
+
+**Alternatives:** install the files under `/usr/share/stet` (both packages and every development run need the path); write them to the cache folder at startup, as the colour schemes are (a disk write before the first window); the `glib-build-tools` crate (a dependency for one command); contribute Blood to GtkSourceView (reaches every editor, but on its release schedule, while the syntax still changes; possible later, and then ours can go).
+
+**Consequences:** building needs `glib-compile-resources`, part of `glib2` on Arch. Each bundled language is Stet's to keep up to date.

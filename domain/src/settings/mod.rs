@@ -132,7 +132,7 @@ pub struct LanguageIndent {
 }
 
 /// Stet's own indentation defaults per GtkSourceView language id: Makefiles need tabs, Go's
-/// gofmt uses them, Python and Rust use four spaces, YAML, JSON and XML two. They win over
+/// gofmt uses them, Python, Rust and Blood use four spaces, YAML, JSON and XML two. They win over
 /// the global `tab_width` and `insert_spaces`, so `insert_spaces = true` never breaks a
 /// Makefile; `[language.<id>]` wins over them.
 pub const LANGUAGE_INDENTS: &[(&str, LanguageIndent)] = &[
@@ -141,6 +141,7 @@ pub const LANGUAGE_INDENTS: &[(&str, LanguageIndent)] = &[
     ("python", spaces(4)),
     ("python3", spaces(4)),
     ("rust", spaces(4)),
+    ("blood", spaces(4)),
     ("yaml", spaces(2)),
     ("json", spaces(2)),
     ("xml", spaces(2)),

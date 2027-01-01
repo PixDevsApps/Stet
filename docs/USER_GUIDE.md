@@ -2,7 +2,7 @@
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
-Synced: 2026-11-13 (1.7.0)
+Synced: 2027-01-01 (1.8.0)
 
 This guide describes Stet 1.0: the MVP (M1–M5, 0.3), column mode (M6), bookmarks, Mark, split view and compare (M7), and navigation and Replace in Files (M8). Installing Stet is in [INSTALL.md](INSTALL.md); how it fits into Omarchy is in [INTEGRATIONS.md](INTEGRATIONS.md).
 
@@ -141,7 +141,13 @@ Two views side by side, each with its own tab strip.
 
 Every document has a tab width and either tabs or spaces, shown in the status bar as `Tab Width: 4` or `Spaces: 4`. Click it (or run **Indentation…** from the palette) for a popover: Spaces or Tabs, the width from 1 to 8, Detect from Content, and Convert Indentation to Spaces or to Tabs (the leading whitespace of every line, one undo step). A choice there sticks to that document.
 
-Otherwise a file you open keeps the indentation it already uses (Stet reads its first 10,000 lines), and a new document gets the settings for its language: from `config.toml`, else Stet's defaults (Makefiles and Go use tabs; Python and Rust four spaces; YAML, JSON and XML two spaces), else tabs, four wide.
+Otherwise a file you open keeps the indentation it already uses (Stet reads its first 10,000 lines), and a new document gets the settings for its language: from `config.toml`, else Stet's defaults (Makefiles and Go use tabs; Python, Rust and Blood four spaces; YAML, JSON and XML two spaces), else tabs, four wide.
+
+## Languages
+
+Stet highlights every language GtkSourceView knows, about 180, and [Blood](https://blood-lang.org/) (`.blood`), whose definition comes with Stet. It follows Blood 0.0.30; Blood is pre-alpha and its syntax still changes, so newer code can be coloured slightly wrong. The language is detected from the file name, a shebang or an editor modeline; click it in the status bar to choose another.
+
+To add a language, or change one, put a GtkSourceView `.lang` file in `~/.local/share/gtksourceview-5/language-specs/` (in the Flatpak, `~/.var/app/io.github.pixdevsapps.Stet/data/gtksourceview-5/language-specs/`) and start Stet again. A file there wins over the definition Stet or GtkSourceView has for the same language, also after an update: delete it to get theirs back.
 
 ## Settings and keys
 

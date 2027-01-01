@@ -62,6 +62,8 @@ Infrastructure is synchronous. The app calls it from worker jobs; long runs (Fin
 app/src/
   main.rs cli.rs application.rs activation.rs   the process, the command line, D-Bus activation (ADR-011)
   actions.rs                                     the registry turned into GActions, accelerators and gio::Menus
+  languages.rs                                   the language definitions Stet bundles (`app/resources/`, compiled into
+                                                 the binary as a GResource by `app/build.rs`; ADR-021)
   preferences.rs monitor.rs config.rs logging.rs settings files, file monitors, environment, diagnostics
   theme/                                         the Omarchy theme as GtkSourceView schemes and CSS
   convert.rs                                     GTK's i32 offsets, lines, sizes and tab width ↔ the domain's types, once

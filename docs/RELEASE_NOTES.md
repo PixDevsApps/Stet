@@ -2,8 +2,9 @@
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
-## Unreleased
+## 1.8.0 — 2027-01-01
 
+- **Blood.** Files in the [Blood](https://blood-lang.org/) programming language (`.blood`) are recognised and highlighted, code inside `"${...}"` included. The comment keys use `//`, and a new Blood document indents with four spaces. It follows Blood 0.0.30.
 - **Easier to find in app launchers and software centres.** Stet's launcher entry and AppStream data also match *programming*, *markdown*, *regex*, *keyboard*, *autosave* and *omarchy*, and the software centre's links now lead to Stet's page and the user guide at pixdevs.com.
 - Outside Omarchy and in the Flatpak, a theme without an accent colour gets the one Omarchy 4.6 gives it (its `color4`).
 - The JSON library is updated to a version without three known security problems; none of them was found to affect Stet.

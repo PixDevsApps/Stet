@@ -49,7 +49,9 @@ assert-quick-open-count 0
 quick-open-type "icon"
 wait-quick-open
 assert-quick-open-count 0
-quick-open-type "f1999"
+# "gen" first: the open document's temporary folder has a random number in its name, whose digits
+# "f1999" alone can match.
+quick-open-type "genf1999"
 wait-quick-open
 assert-quick-open-row 0 "gen/d19/f1999.txt"
 quick-open-type "wmod"

@@ -112,7 +112,7 @@ MVP means version 0.3, reached through M0â€“M5. Lean 1.0 is reached through M6â€
 - External-change reload that never steals focus.
 
 **Editing and view**
-- Syntax highlighting (180 GtkSourceView languages) with detection by extension, filename and shebang, plus a language picker.
+- Syntax highlighting (180 GtkSourceView languages, and Blood from a definition Stet bundles, [ADR-021](DECISIONS.md#adr-021--language-definitions-bundled-with-stet-2027-01-01)) with detection by extension, filename and shebang, plus a language picker.
 - Show whitespace and EOL, word wrap, line numbers, current-line highlight, zoom, full screen.
 - Document map as an off-by-default toggle, disabled in large-file mode.
 - Indentation: tab width and spaces per language, auto-detected, with a clickable status-bar item.

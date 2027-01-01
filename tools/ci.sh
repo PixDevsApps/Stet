@@ -22,6 +22,11 @@ cargo fmt --all --check
 python3 -I tools/flatpak-cargo-sources.py --check
 # Every relative link in the Markdown files resolves.
 python3 -I tools/check-links.py
+# The bundled language definitions follow GtkSourceView's schema (both tools come with it on Arch).
+schema=/usr/share/gtksourceview-5/language-specs/language2.rng
+if command -v xmllint >/dev/null && [[ -f $schema ]]; then
+    xmllint --noout --relaxng "$schema" app/resources/language-specs/*.lang
+fi
 cargo clippy --workspace --all-targets --locked -- -D warnings
 # Without the self-test harness (ADR-020), as the packages build it: nothing else may need it.
 cargo clippy -p stet --no-default-features --all-targets --locked -- -D warnings

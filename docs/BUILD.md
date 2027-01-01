@@ -25,6 +25,7 @@ Versions on the development machine (2026-09-30): gtk4 4.22.4, libadwaita 1.9.3,
 
 - Crate feature flags must not exceed the system libraries: `gtk4` with `v4_18`, `libadwaita` with `v1_9`, `sourceview5` with `v5_18` (the crate has no `v5_20` flag; `v5_22` waits until Arch ships GtkSourceView 5.22).
 - Keep `pcre2` and `pkgconf` installed: if pkg-config can't find the system PCRE2, `pcre2-sys` silently builds its bundled copy.
+- `app/build.rs` runs `glib-compile-resources` to build the bundled language definitions into the binary. Arch ships it in `glib2`, which `gtk4` needs, and the GNOME SDK has it; other distributions may put it in a GLib development package.
 - Headless runs use `gtk4-broadwayd` (part of `gtk4`) and, for D-Bus tests, `dbus-run-session` (part of `dbus`). The tools need Python 3.
 
 ## Workspace layout
@@ -32,7 +33,8 @@ Versions on the development machine (2026-09-30): gtk4 4.22.4, libadwaita 1.9.3,
 ```
 notes/               repository root (this checkout's folder keeps the M0 working name)
   Cargo.toml         workspace: edition 2024, resolver 3, default-members = ["app"], publish = false
-  app/               crate `stet` (binary): the only production crate that links GTK
+  app/               crate `stet` (binary): the only production crate that links GTK; resources/ holds the
+                     language definitions compiled into it (ADR-021)
   domain/            crate `stet-domain`: pure logic, one module per bounded context (ADR-020): text,
                      document, search, ops, column, diff, marks, nav, fuzzy, session, settings,
                      actions, view, theme, updates; `domain/src/lib.rs` says what each holds
@@ -50,7 +52,7 @@ notes/               repository root (this checkout's folder keeps the M0 workin
 The app crate (`app/src/`): the top level is the application shell, `editor/` one document and its views, `window/` the window's features in groups, and `sys/` the only unsafe code ([ADR-020](DECISIONS.md#adr-020--code-architecture-layers-bounded-contexts-and-lints-2026-11-13)):
 
 ```
-main.rs cli.rs application.rs activation.rs config.rs logging.rs monitor.rs preferences.rs actions.rs style.css
+main.rs cli.rs application.rs activation.rs config.rs languages.rs logging.rs monitor.rs preferences.rs actions.rs style.css
 runtime/         the GTK thread's async plumbing: worker jobs, Latest tokens, debounce, Notify, one-shot signals
 theme/           the live Omarchy theme and font: the generated scheme, the CSS, the fixtures
 sys/             safe wrappers over the GTK and GtkSourceView C calls the bindings lack, the only module

@@ -1,0 +1,9 @@
+# Child of blood.stet-test: leaves a Blood file, one with unsaved changes and an untitled tab
+# set to Blood.
+open files/saved.blood files/changed.blood
+type "// unsaved\n"
+action new-tab
+type "let drafted = 1\n"
+choose-language blood
+assert-tab-count 3
+action quit

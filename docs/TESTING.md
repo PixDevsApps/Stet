@@ -2,7 +2,7 @@
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
-Synced: 2026-12-17
+Synced: 2027-01-01
 
 The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). Dated entries describe the state at that date; newer entries take precedence.
 
@@ -11,6 +11,34 @@ The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). 
 ## Evidence log
 
 Dated test and acceptance results go here, newest first. Spike results go to `docs/spikes/` and are linked from [RESEARCH.md](RESEARCH.md#m0-spike-results).
+
+### 2027-01-01 — 1.8.0: Blood, the crate updates and the accent fallback
+
+Run by the agent on the development machine after the user's authorization, headless. The UI scripts ran side by side on six Broadway displays with `tools/ci.sh`'s limits; no `gtk4-broadwayd` was left. No live check was run.
+
+| Command | Result |
+| --- | --- |
+| `bash tools/ci.sh` on the release's tree; `appstreamcli validate --no-net` on the metainfo with its 1.8.0 entry | **Pass.** |
+| The 53 UI scripts and the smoke run | 52 passed, `column` among them; `quick-open` **failed** 1 of 89 steps (`assert-quick-open-row 0 "gen/d19/f1999.txt"`). First frame 111.7 ms (debug). |
+| `quick-open.stet-test` 36 times on the code before this release and 36 times with it | **Fails** the same step in 11 and 14 runs: the digits of the test's random folder name can match `f1999`. |
+| The same with the test typing `genf1999` | **Pass,** 36 of 36. |
+
+### 2027-01-01 — Blood
+
+Run by the agent on the development machine (GTK 4.24.2, GtkSourceView 5.22.0, Blood 0.0.30), headless. To save time the steps of `tools/ci.sh --ui` ran side by side: `tools/ci.sh` in one job and the UI scripts, with a copy of the same debug build and ci.sh's limits, on six Broadway displays. No live check was run.
+
+| Command | Result |
+| --- | --- |
+| `bash tools/ci.sh`, with `xmllint` checking `blood.lang` against GtkSourceView's `language2.rng` | **Pass:** tests `stet` 64, `stet-domain` 507 (9 ignored), `stet-infrastructure` 232 (5 ignored), 1 doc test; `stet` without `selftest` 54; `cargo deny` ok. |
+| The 53 UI scripts, `blood.stet-test` (94 steps) among them | 52 passed, `column` **failed** 2 of 331 steps (`assert-hit-test 1` and `2`); 4,881 of 4,883 steps in all. |
+| `column.stet-test` on the code before this change and with it, alternating, five at a time | 20 of 20 passed for each. |
+| The same, eight at a time with 22 busy processes beside them | Both **fail** the same two steps: 13 of 40 runs before this change, 19 of 40 with it. Not caused by this change; cause not looked into. |
+| A scratch script comparing where `blood.lang` sees comments, strings and code with a small lexer written from the compiler's rules, on 1,800 random files under 40 kB of Blood's source at `v0.0.30` (30 million characters), and that every reserved word is a keyword | No difference; the slowest file took 28 ms. With a rule taken out of the definition (string escapes, raw strings, `match`) it reports differences, as it should. |
+| `blood check`, `blood test` and `blood run` on `tests/selftest/blood/greeter.blood` | **Pass.** |
+| A changed `blood.lang` in a scratch `$XDG_DATA_HOME/gtksourceview-5/language-specs` | Wins over the bundled one. |
+| `cargo +1.92 check --workspace --all-targets --locked`; `cargo build --release -p stet --no-default-features`, as the packages build it | **Pass;** the definition is in the release binary. |
+
+Not verified: the Arch package and the Flatpak were not built (`glib-compile-resources` is in Arch's `glib2` and was found in the GNOME 51 SDK); Blood in the live session.
 
 ### 2026-12-29 — The field-offset update
 
@@ -758,6 +786,7 @@ tools/headless.sh 20 target/debug/stet --self-test tests/selftest/files.stet-tes
 | `session.stet-test` | M2 in one process: dirty and untitled documents backed up by the 7 s timer without a forced commit (`wait-backed-up`), private files, what `session.json` keeps (tabs, active tab, untitled numbers, caret, histories including Find in Files' folders and filters, zoom), a saved document and a closed one (Discard) dropping their backups, no periodic backup in large-file mode, Forget Unsaved Drafts (Cancel, then Forget: untitled closed, the file back to disk, no backups or orphans; focus), and `--wait` from another terminal while Stet runs: saved and closed gives 0, Discard gives 1, several files and one open already, kept out of the session and the recent files, without files at once; `--no-session` to a running Stet |
 | `session-restore.stet-test` | M2 across processes: child self-tests (`tests/selftest/session/`) share one scratch directory. 43 dirty and untitled tabs (with CRLF, a converted Windows-1252 file and a language set by hand) backed up within 7 s, then SIGKILL: everything back but the typing after the last backup, compared tab by tab (`tabs-digest`); the active tab loaded and the others stubs until shown; the window size, zoom, recent files and find history back; quitting by closing the window and SIGTERM keep the last seconds' typing; untitled numbers continue; files changed on disk after their backup (Keep Mine, Load Disk Version and its undo), a lost backup (its banner, Dismiss), an orphan (an untitled tab, adopted by the next commit); M1's `recent.json` migrated once; 50 tabs restored, with the time to the first frame |
 | `activation.stet-test` | M2, ADR-011 on a private `dbus-daemon` whose only service directory holds Stet's own test service file or none: `stet --wait` with Stet not running starts the service and waits as a remote (status 0 when Stet quits with the message unchanged), a second command line reaches the same Stet, the activated Stet's session leaves the waited file out; without a service file `--wait` starts `stet --gapplication-service` itself, and a plain command line becomes the editor (`--no-session` leaves no session); a self-test activated in the service's place plays the user: saved and closed 0, Discard 1, quit with unsaved changes 1 |
+| `blood.stet-test` | Blood, whose definition Stet bundles (ADR-021): detected by extension, shebang and modeline; its highlighting on `tests/selftest/blood/greeter.blood` (comments, declarations, contextual words as names and as keywords, every kind of string, code and strings nested in `${…}`); the picker, the status bar, four spaces against a file's own two, the comment keys, Save As's extension; a saved, a changed and an untitled Blood tab restored by a new process |
 | `toolbox.stet-test` | M5's text toolbox on small texts, each through its registry action or its key in the editor (the editor's shortcut controller): the editor-scoped keys and the overridden GtkSourceView/GtkTextView bindings (`assert-editor-keys`); Duplicate, Cut, Copy, Delete, Transpose, Move Up/Down Current Line, Join Lines, blank lines above and below; Ctrl+C and Ctrl+X without a selection (the line) and with one (GtkTextView's own); the removals, Reverse and all twelve sorts on the whole document, a sort limited to a selection's lines, a sort as one undo step; the case conversions on the word at the caret and on a selection; comments from the language's metadata (Rust: toggle, comment, uncomment and block comment; plain text refused); trims and TAB/space conversion; Add Prefix/Suffix and Insert Numbers (dialog fields, Enter applies, remembered values, hex with repeats, a mistake reported); JSON format/minify/validate with the error's position, XML format/validate; Go to and Select to Matching Brace; Select and Find Next and Previous (Normal mode, the editor keeps the focus); a read-only document refused |
 | `toolbox-large.stet-test` | M5, frames unpaced: more than 2,000 edits on a small document as one bulk edit on the GTK thread; an integer sort of about 270,000 lines (3 MB) and a trim of every line on a worker, in pieces, each one undo step; the revision check (the document changed while the worker sorted: nothing applied, a toast); formatting a 20 MB JSON file on a worker in pieces with the longest main-loop block ≤ 200 ms, RSS reported, the focus kept; its undo, reported (`assert-max-block 60000`) |
 | `settings.stet-test` | ADR-017 in the run's own config directory: the default keymap; a `keys.toml` with Ctrl+Shift+U added to UPPERCASE, Duplicate on Alt+D and Quit unbound, applied without a restart (application accelerators and the editor's shortcuts); a conflict with a default key, a syntax error, an unknown action and bad keys, each refused with its line and column while the previous keys stay; freeing a key and giving it to another action; the defaults back without the file; `config.toml` indentation, view defaults, font and word count hot reloaded; the View toggle lasting until the setting changes; a mistake refused with its place; per-language defaults and `[language.<id>]`; smart highlighting off; Open Settings and Open Keyboard Shortcuts creating commented defaults and leaving an existing file alone; saving from Stet applies at once; the Keyboard Shortcuts overview |
@@ -833,6 +862,7 @@ tools/headless.sh 20 target/debug/stet --self-test tests/selftest/files.stet-tes
 | `assert-widget-parity` | — | Runs the parity table against GtkSourceView |
 | `palette`, `palette-activate`, `palette-close` | [query] | Opens the command palette with a query; runs the selected row; closes it |
 | `choose-language` | query | Chooses the best match in the language picker |
+| `assert-syntax` | line, text, scheme style or `none` | The first such text on the line is highlighted throughout in the colour the scheme gives the style (`def:keyword`), or has no syntax colour |
 | `drop` | paths | Calls the window's file-drop handler with those files |
 | `respond` | response id | Clicks the open dialog's button (`save`, `discard`, `cancel`) |
 | `save-as` | path | Saves the current tab to a path (the file chooser is not scriptable) |

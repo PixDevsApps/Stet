@@ -1,0 +1,57 @@
+/// A small Blood file for Stet's highlighting test. TODO: greet in more languages.
+namespace greeter
+
+pub const MAX_NAMES: u64 = 1_000u64
+
+@derive(Copy, Eq, Show)
+pub enum Mood { Happy, Tired { hours: u64 } }
+
+@derive(Copy)
+pub struct TooMany { count: u64 }
+
+pub struct Guest { name: str, mood: Mood = .Happy, spot: (u64, u64) }
+
+/// Refuses more than `MAX_NAMES`; the clause after the return type says how it fails.
+pub fn Guest.check(g: Guest, count: u64) -> u64 fails { TooMany } {
+    if count > MAX_NAMES { fail TooMany { count } }
+    count + g.spot.0
+}
+
+// A plain comment: "not a string", not a $hole.
+pub fn greet(guest: Guest, from: str) -> str {
+    let all = from.len() + 0xFF
+    let name = guest.name.clone()
+    let line = match guest.mood {
+        .Happy => "Hi $name, from ${from.clone()}: $$5\n"
+        .Tired { hours } => "Rest, ${if hours > 8 { "${hours} {hours}" } else { from.clone() }}!"
+    }
+    let raw = r"C:\$name"
+    let quoted = r#"a "raw" ${string}"#
+    let block = """
+        Dear "$from",
+        // not a comment ${all}
+        """
+    let r#type: u8 = '\''
+    "$line$raw$quoted$block${r#type}"
+}
+
+priv fn twice<T>(x: T, f: T -> T from { f }) -> T { f(f(x)) }
+
+pub fn count_to(n: u64) -> u64 {
+    provide { std.mem.Arena } {
+        let xs = std.slice.new<u64>(n, 2)
+        let none = Option<u64>.None
+        for i in 0..xs.len() { if none is .Some(v) { return v + i } }
+        0
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let guest = Guest { name: "Kari", mood: Mood.Tired(9), spot: (0, 1) }
+    std.sys.Stdio.write_out(greet(guest, "Stet"))?
+}
+
+test "names keep $plain ${text}\t" {
+    let guest = Guest { name: "Kari", spot: (0, 1) }
+    assert guest.check(3)? == 3 && true
+}

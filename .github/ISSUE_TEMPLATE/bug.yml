@@ -27,7 +27,7 @@ body:
     attributes:
       label: Stet version
       description: The output of `stet --version`, or the version in the menu's About Stet.
-      placeholder: stet 1.7.1
+      placeholder: stet 1.8.0
     validations:
       required: true
   - type: dropdown

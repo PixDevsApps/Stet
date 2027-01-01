@@ -87,6 +87,11 @@
   </screenshots>
 
   <releases>
+    <release version="1.8.0" date="2027-01-01">
+      <description>
+        <p>Files in the Blood programming language are recognised and highlighted, with their comment keys and indentation; outside Omarchy, a theme without an accent colour gets the one Omarchy gives it.</p>
+      </description>
+    </release>
     <release version="1.7.1" date="2026-11-14">
       <description>
         <p>No change to Stet itself: one of its tests no longer fails now and then on a slow machine.</p>

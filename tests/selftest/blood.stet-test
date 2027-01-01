@@ -1,0 +1,117 @@
+# Blood (https://blood-lang.org/), whose definition Stet carries itself
+# (app/resources/language-specs/blood.lang): detection, highlighting, the picker, comments,
+# indentation, Save As and the session.
+# Run: tools/headless.sh 72 target/debug/stet --self-test tests/selftest/blood.stet-test
+
+# Detected by its extension, a shebang and a modeline; plain text stays plain.
+open $DIR/blood/greeter.blood
+assert-language blood
+assert-status "Blood"
+assert-indentation "Spaces: 4"
+assert-highlight true
+
+# Comments, and the words, numbers and strings they hold.
+assert-syntax 1 "/// A small Blood file" def:doc-comment
+assert-syntax 20 "// A plain comment: \"not a string\", not a \$hole." def:comment
+
+# Declarations.
+assert-syntax 2 "namespace" def:keyword
+assert-syntax 4 "const" def:keyword
+assert-syntax 4 "MAX_NAMES" def:constant
+assert-syntax 4 "u64" def:type
+assert-syntax 4 "1_000u64" def:number
+assert-syntax 6 "@derive" def:preprocessor
+assert-syntax 6 "Copy" def:type
+assert-syntax 12 ".Happy" def:constant
+assert-syntax 15 "Guest" def:type
+assert-syntax 15 "check" def:function
+assert-syntax 15 "fails" def:keyword
+assert-syntax 17 ".0" none
+assert-syntax 49 "needs" def:keyword
+assert-syntax 56 "true" def:boolean
+
+# A contextual word is a keyword only where it is used as one.
+assert-syntax 21 "from" none
+assert-syntax 22 "all" none
+assert-syntax 22 "len" def:function
+assert-syntax 38 "from" def:keyword
+assert-syntax 44 "is" def:keyword
+assert-syntax 34 "r#type" none
+assert-syntax 16 "fail" def:keyword
+
+# Strings: escapes, \$name, \$\$, and code in \${…} in its own colours, strings in it included.
+assert-syntax 25 "\"Hi " def:string
+assert-syntax 25 "\$name" def:special-char
+assert-syntax 25 ", from " def:string
+assert-syntax 25 "\${" def:special-char
+assert-syntax 25 "clone" def:function
+assert-syntax 25 ": " def:string
+assert-syntax 25 "\$\$" def:special-char
+assert-syntax 25 "\\n" def:special-char
+assert-syntax 26 ".Tired" def:constant
+assert-syntax 26 "if" def:keyword
+assert-syntax 26 "8" def:number
+assert-syntax 26 " {hours}" def:string
+assert-syntax 26 "else" def:keyword
+assert-syntax 26 "!\"" def:string
+assert-syntax 28 "r\"C:\\\$name\"" def:string
+assert-syntax 29 "r#\"a \"raw\" \${string}\"#" def:string
+assert-syntax 31 "Dear \"" def:string
+assert-syntax 31 "\$from" def:special-char
+assert-syntax 32 "// not a comment " def:string
+assert-syntax 33 "\"\"\"" def:string
+assert-syntax 34 "'\\''" def:character
+assert-syntax 35 "r#type" none
+assert-syntax 38 "priv" def:keyword
+assert-syntax 54 "test" def:keyword
+assert-syntax 54 "\"names keep \$plain \${text}" def:string
+assert-syntax 54 "\\t" def:special-char
+
+write $TMP/run "#!/usr/bin/env -S blood run\npub fn main() {}\n"
+open run
+assert-language blood
+assert-syntax 1 "#!/usr/bin/env" def:shebang
+write $TMP/modeline "// vim: ft=blood\n"
+open modeline
+assert-language blood
+write $TMP/blood.txt "namespace a\n"
+open blood.txt
+assert-language none
+
+# A file's own indentation wins over Blood's four spaces.
+write $TMP/two.blood "fn a() {\n  if b {\n    c()\n  }\n}\n"
+open two.blood
+assert-language blood
+assert-indentation "Spaces: 2"
+
+# The language picker, and what it changes: the colours, the indentation, the comment keys,
+# the file name Save As proposes.
+action new-tab
+assert-indentation "Tab Width: 4"
+type "fn main() {\n    run()\n}"
+assert-syntax 1 "fn" none
+choose-language blood
+assert-language blood
+assert-status "Blood"
+assert-indentation "Spaces: 4"
+assert-syntax 1 "fn" def:keyword
+assert-syntax 2 "run" def:function
+assert-save-name "fn main() {.blood"
+cursor 2 5
+editor-key "<Control>q"
+assert-text "fn main() {\n    // run()\n}"
+assert-syntax 2 "// run()" def:comment
+editor-key "<Control>q"
+assert-text "fn main() {\n    run()\n}"
+select 1 1 3 2
+editor-key "<Control>k"
+assert-text "// fn main() {\n//     run()\n// }"
+editor-key "<Control><Shift>k"
+assert-text "fn main() {\n    run()\n}"
+
+# The session brings Blood back: a file, one with unsaved changes, and an untitled tab whose
+# language was chosen.
+write $TMP/c/files/saved.blood "namespace saved\n"
+write $TMP/c/files/changed.blood "namespace changed\n"
+child-run $TMP/c $DIR/session/blood.stet-test 0
+child-run $TMP/c $DIR/session/blood-restore.stet-test 0

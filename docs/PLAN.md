@@ -4,11 +4,28 @@ Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
 Source: the plan the user approved on 2026-09-30 (`~/.claude/plans/i-want-to-create-vivid-donut.md`, outside the repository). This file is its canonical repository form.
 
-Synced: 2026-12-29
+Synced: 2027-01-01
 
 The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). Dated entries describe the state at that date; newer entries take precedence.
 
 ---
+
+## Blood: highlighting and language support — 2027-01-01
+
+The user set up the Blood programming language on this computer and, told that Stet shows `.blood` files as plain text, said: "Try writing basic highlighting for Stet. And develop it to support Blood. Start in a new thread in Stets folder, /mnt/Lagring/Projects/linux-apps/notes".
+
+- **(Done 2027-01-01, in 1.8.0) Highlighting.** `app/resources/language-specs/blood.lang`, a GtkSourceView definition of Blood 0.0.30 derived from Blood's own TextMate grammar (MIT, [THIRD_PARTY.md](../THIRD_PARTY.md#language-definitions)). Code inside `"${…}"` keeps its own colours, strings in it included. Blood's contextual words (`from`, `all`, `type`, `view`, …) count as keywords only where what follows fits, which the TextMate grammar mostly doesn't attempt.
+- **(Done 2027-01-01, in 1.8.0) Shipped with Stet**, compiled into the binary ([ADR-021](DECISIONS.md#adr-021--language-definitions-bundled-with-stet-2027-01-01)). Neither package's files change. Detection by extension, by a `#!… blood run` shebang and by a modeline; the picker, the status bar, the comment keys and Save As follow from the definition; four spaces is Blood's default indentation. Block Comment (Ctrl+Shift+Q) does nothing in a Blood file, as Blood has only `//`.
+- **Known limits:** a type behind another type (`http.Client.Reactor`) is coloured as an enum variant, because only the compiler can tell them apart; so does Blood's own grammar. Blood changes between releases, so the definition needs a look when a new one is out; its header says where.
+
+**Checks:** [TESTING.md](TESTING.md#2027-01-01--blood).
+
+**Release 1.8.0:** asked whether to commit and release, to copy the definition into their own folder for the installed 1.7.0, and whether Stet should support Blood's language server later, the user said "yes to all" (authorization log, same date). That also confirms ADR-021. Recorded below as it is done.
+
+**Follow-ups:**
+- **(P3, Done 2027-01-01 in 1.8.0) `quick-open.stet-test` failed about one run in three**, before this change too: the open document's temporary folder has a random number in its name, and its digits could match the query `f1999`, which then rightly ranked the open document first. The test now types `genf1999`; Stet itself is unchanged.
+- **(P3, open) `column.stet-test` fails now and then on a busy machine**: steps 74 and 75 (`assert-hit-test 1` and `2`), with and without this change. Alone it passes.
+- **(Later, the user's decision 2027-01-01) The language server**, `blood lsp`: errors while typing, hover, go to definition, symbols and folding (no completion, rename or find references yet). A new subsystem, so it is on the Later list in [Scope control](#scope-control); to wait until Blood is more stable.
 
 ## serde_json advisories, the accent fallback and Dependabot's cargo-deny bump — 2026-12-17
 
@@ -498,6 +515,8 @@ M0 status on 2026-09-30:
 | 2026-12-17 | Turn on Dependabot alerts for `PixDevsApps/Stet` | The same ("fix it all", the alerts being off among the findings) | Performed 2026-12-17 ([entry](#serde_json-advisories-the-accent-fallback-and-dependabots-cargo-deny-bump--2026-12-17)) |
 | 2026-12-29 | Commit on `main` the shortened AGENTS.md and OPERATING.md (the release history left to this file, the reading list by task, the workflow steps condensed), this row included. No push, version bump, tag or release (not asked for) | Authorized by the user in chat: "yes, go through the changes and commit what's ready", after being told of the uncommitted changes in this repository | Performed 2026-12-29: every step of `bash tools/ci.sh` passed except `cargo deny`, which now reports the locked `field-offset` as yanked; that comes from the crate index, not this change, and is left for the user |
 | 2026-12-29 | Push `main` with the shortened docs; commit on `main` the update of the yanked `field-offset` (0.3.6 → 0.3.8, which drops `rustc_version` and `semver` from the lock file) with the Flatpak's crate list and the license records regenerated, and push it, this row included. No version bump, tag, package or release (not asked for) | Authorized by the user in chat: "yes, push the commits and fix the failing checks", the yanked crate being one of the failing checks shown | Performed 2026-12-29 ([TESTING.md](TESTING.md#2026-12-29--the-field-offset-update)) |
+| 2027-01-01 | Stet 1.8.0, with Blood: commit it on `main` and the annotated tag `v1.8.0`; `makepkg` and the fresh-install test in the container; the Flatpak built from the tag, `site` and `publish` to `PixDevsApps/stet-flatpak`; push `main` and `v1.8.0`; the GitHub release v1.8.0 with `stet-x86_64.pkg.tar.zst` and `io.github.pixdevsapps.Stet.flatpakref`; commit and push the records of it. No system-wide install (not named) | Authorized by the user in chat: "yes to all", in answer to "Should I commit this, and do you want a release? I can commit, push, bump the version and build packages" and the two questions below | In progress |
+| 2027-01-01 | Copy `blood.lang` to the user's `~/.local/share/gtksourceview-5/language-specs/`, for the installed 1.7.0 | The same | Performed 2027-01-01: GtkSourceView finds it for `.blood`. It wins over the bundled definition, also after an update, until the user deletes it |
 | — | `makepkg`, `pacman -S`/`-U`, `cargo install` | Not authorized on 2026-09-30 | Since 2026-10-01 local package builds and user-local test installs are covered by the standing authorization; a system-wide `pacman -U` stays the user's step |
 
 An authorization covers only what it names ([OPERATING.md](OPERATING.md#authorization-gates)).
@@ -521,6 +540,7 @@ Do not implement before Stet 1.0. Add ideas to these lists instead of the code.
 - importing user-defined language (UDL) files (user `.lang` files work from day one);
 - spell check;
 - hex view;
+- a language server client, first for Blood's `blood lsp` (the user's decision, 2027-01-01), once Blood is more stable;
 - JSON tree view.
 
 **Never:**

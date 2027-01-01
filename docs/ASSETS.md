@@ -2,13 +2,13 @@
 
 Project: Stet, a fast, keyboard-first text and code editor for Omarchy
 
-Synced: 2026-10-02
+Synced: 2027-01-01
 
 The repository docs are the canonical project memory ([ADR-012](DECISIONS.md)). Dated entries describe the state at that date; newer entries take precedence.
 
 ---
 
-Every image, icon and fixture in the repository is listed here with its origin. Nothing comes from an image-generation service, and nothing third-party is bundled.
+Every image, icon and fixture in the repository is listed here with its origin. Nothing comes from an image-generation service. The only third-party material is in the [language definitions](#language-definitions--2027-01-01).
 
 ## Application icon — 2026-10-01
 
@@ -19,6 +19,13 @@ Every image, icon and fixture in the repository is listed here with its origin. 
 | `assets/icons/io.github.pixdevsapps.Stet-{16,24,32,48,64,128,256}.png` | PNG exports | Rendered from the SVG master by `tools/export-icons.sh` (`rsvg-convert`, librsvg). Checked by eye at 32 and 256 px on 2026-10-01, and the 1.3.2 icon at 32, 64 and 256 px on dark and light backgrounds on 2026-10-02. | `/usr/share/icons/hicolor/<size>x<size>/apps/` |
 
 The icon name is the release app-id, `io.github.pixdevsapps.Stet`, for debug and release builds alike.
+
+## Language definitions — 2027-01-01
+
+| File | What | Origin | Ships |
+| --- | --- | --- | --- |
+| `app/resources/language-specs/blood.lang` | GtkSourceView definition of Blood 0.0.30 | Derived from Blood's TextMate grammar, `editors/textmate/blood.tmLanguage.json` in [anomalyco/blood](https://github.com/anomalyco/blood) at tag `v0.0.30` (commit `c28f090`), with the word lists and string rules checked against its tree-sitter grammar and compiler. MIT, Copyright (c) 2026 Anomaly ([THIRD_PARTY.md](../THIRD_PARTY.md#language-definitions)); Stet's changes MIT. | In the binary (GResource) |
+| `tests/selftest/blood/greeter.blood` | The sample `blood.stet-test` checks | Written for Stet; `blood check` and `blood test` of 0.0.30 accept it. MIT. | No |
 
 ## Test fixtures — 2026-10-01
 

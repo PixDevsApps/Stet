@@ -7,6 +7,7 @@
 use crate::actions;
 use crate::cli;
 use crate::config::{AppConfig, EXIT_AFTER_ENV};
+use crate::languages;
 use crate::runtime::connect_once;
 use crate::theme::Appearance;
 use crate::window::{Location, Shared, Window};
@@ -137,6 +138,7 @@ pub fn run(config: AppConfig, started: Instant) -> glib::ExitCode {
 }
 
 fn startup(app: &adw::Application, state: &Rc<AppState>) {
+    languages::install();
     let config = &state.config;
     let appearance = Appearance::start(
         &config.omarchy_dir,

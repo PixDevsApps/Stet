@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Blood (https://blood-lang.org/) for GtkSourceView 5, part of Stet.
+
+ Matches Blood 0.0.30. Blood is pre-alpha and its syntax changes between releases: to update,
+ compare this file with the grammar below at the new tag, and the word lists with
+ compiler/syntax/parse/token/kinds.blood.
+
+ Derived from Blood's TextMate grammar (editors/textmate/blood.tmLanguage.json at v0.0.30,
+ https://github.com/anomalyco/blood), with its tree-sitter grammar and compiler consulted:
+ Copyright (c) 2026 Anomaly, MIT License. Changes: Copyright (c) Stet contributors, MIT License.
+ Both notices are in Stet's THIRD_PARTY.md and LICENSE.
+-->
+<language id="blood" name="Blood" version="2.0" _section="Source">
+  <metadata>
+    <property name="globs">*.blood</property>
+    <property name="line-comment-start">//</property>
+    <property name="suggested-suffix">.blood</property>
+  </metadata>
+
+  <styles>
+    <style id="shebang" name="Shebang" map-to="def:shebang"/>
+    <style id="comment" name="Comment" map-to="def:comment"/>
+    <style id="doc-comment" name="Documentation Comment" map-to="def:doc-comment"/>
+    <style id="attribute" name="Attribute" map-to="def:preprocessor"/>
+    <style id="string" name="String" map-to="def:string"/>
+    <style id="escape" name="Escaped Character" map-to="def:special-char"/>
+    <style id="interpolation" name="Interpolation" map-to="def:special-char"/>
+    <style id="char" name="Character" map-to="def:character"/>
+    <style id="keyword" name="Keyword" map-to="def:keyword"/>
+    <style id="self" name="Self" map-to="def:builtin"/>
+    <style id="boolean" name="Boolean" map-to="def:boolean"/>
+    <style id="number" name="Number" map-to="def:number"/>
+    <style id="type" name="Data Type" map-to="def:type"/>
+    <style id="variant" name="Enum Variant" map-to="def:constant"/>
+    <style id="constant" name="Constant" map-to="def:constant"/>
+    <style id="function" name="Function" map-to="def:function"/>
+    <style id="operator" name="Operator" map-to="def:operator"/>
+  </styles>
+
+  <definitions>
+    <define-regex id="ident">[A-Za-z_][A-Za-z0-9_]*</define-regex>
+
+    <!-- The start of a word that is not a member (`x.type`, but `0..n` is a range) or a hole. -->
+    <define-regex id="word" extended="true">(?&lt;![\w$])(?&lt;!(?&lt;!\.)\.)</define-regex>
+
+    <!-- Words that can follow a name, so the word before them is that name. -->
+    <define-regex id="infix">(?:is|as|in|where|from|needs|fails|catch|else)\b</define-regex>
+
+    <!-- After a contextual word: the start of an operand, not an operator, a `:` or a `,`. -->
+    <define-regex id="operand" extended="true">
+      (?=\s+(?!\%{infix})(?:[\w"'.(\[{@$~]|!(?!=)|-(?=[\w(.])))
+    </define-regex>
+
+    <!-- After a contextual word: a name or a type. -->
+    <define-regex id="name-follows" extended="true">(?=\s+(?!\%{infix}|if\b)[A-Za-z_])</define-regex>
+
+    <!-- Generic arguments written against a name, two levels deep: `new&lt;Vec&lt;u64&gt;&gt;(`. -->
+    <define-regex id="type-args" extended="true">
+      (?:&lt;[^&lt;&gt;(){}"]*(?:&lt;[^&lt;&gt;(){}"]*&gt;[^&lt;&gt;(){}"]*)*&gt;)
+    </define-regex>
+
+    <!-- Comments: `//` and `///` only, there is no block form. -->
+
+    <context id="doc-comment" style-ref="doc-comment" end-at-line-end="true" class="comment" class-disabled="no-spell-check">
+      <start>///</start>
+      <include>
+        <context ref="def:in-comment"/>
+      </include>
+    </context>
+
+    <context id="line-comment" style-ref="comment" end-at-line-end="true" class="comment" class-disabled="no-spell-check">
+      <start>//</start>
+      <include>
+        <context ref="def:in-comment"/>
+      </include>
+    </context>
+
+    <!-- `@derive(...)`, `@abi.C`, and a pin, `@#1f2e`. The arguments are ordinary code. -->
+    <context id="attribute" style-ref="attribute">
+      <match>@(?:#[0-9a-fA-F]+|\%{ident}(?:\.\%{ident})*)</match>
+    </context>
+
+    <!-- Strings. A string's own text is styled piece by piece and the context around it is not,
+         so that code in `${...}` keeps its own colours. Strings may span lines. -->
+
+    <define-regex id="escape">\\(?:["'\\nrt0]|x[0-9a-fA-F]{2}|u\{\+?[0-9a-fA-F]+\})</define-regex>
+
+    <context id="escape" style-ref="escape">
+      <match>\%{escape}</match>
+    </context>
+
+    <context id="dollar" style-ref="escape">
+      <match>\$\$</match>
+    </context>
+
+    <context id="interpolation-name" style-ref="interpolation">
+      <match>\$\%{ident}</match>
+    </context>
+
+    <context id="interpolation-expression" class-disabled="string">
+      <start>\$\{</start>
+      <end>\}</end>
+      <include>
+        <context sub-pattern="0" where="start" style-ref="interpolation"/>
+        <context sub-pattern="0" where="end" style-ref="interpolation"/>
+        <context ref="braces"/>
+        <context ref="code"/>
+      </include>
+    </context>
+
+    <!-- Balances `{}` inside `${...}`. -->
+    <context id="braces">
+      <start>\{</start>
+      <end>\}</end>
+      <include>
+        <context ref="braces"/>
+        <context ref="code"/>
+      </include>
+    </context>
+
+    <context id="interpolated">
+      <include>
+        <context ref="escape"/>
+        <context ref="dollar"/>
+        <context ref="interpolation-expression"/>
+        <context ref="interpolation-name"/>
+      </include>
+    </context>
+
+    <!-- Never the closing quotes: a context's contents are tried before its end. -->
+    <context id="string-text" style-ref="string">
+      <match>[^"\\$]+|[\\$]</match>
+    </context>
+
+    <context id="block-string-text" style-ref="string">
+      <match>(?!^[ \t]*""")(?:[^"\\$]+|["\\$])</match>
+    </context>
+
+    <context id="raw-string" style-ref="string" class="string" class-disabled="no-spell-check">
+      <start>\br(#*)"</start>
+      <end>"\%{1@start}</end>
+    </context>
+
+    <context id="bytes-string" style-ref="string" class="string" class-disabled="no-spell-check">
+      <start>\b[bc]"(?!"")</start>
+      <end>"</end>
+      <include>
+        <context ref="escape"/>
+      </include>
+    </context>
+
+    <!-- The opening quotes end their line, the closing ones start theirs. -->
+    <context id="block-string" class="string" class-disabled="no-spell-check">
+      <start>"""(?=[ \t]*$)</start>
+      <end>^[ \t]*"""(?!")</end>
+      <include>
+        <context sub-pattern="0" where="start" style-ref="string"/>
+        <context sub-pattern="0" where="end" style-ref="string"/>
+        <context ref="interpolated"/>
+        <context ref="block-string-text"/>
+      </include>
+    </context>
+
+    <context id="string" class="string" class-disabled="no-spell-check">
+      <start>"</start>
+      <end>"</end>
+      <include>
+        <context sub-pattern="0" where="start" style-ref="string"/>
+        <context sub-pattern="0" where="end" style-ref="string"/>
+        <context ref="interpolated"/>
+        <context ref="string-text"/>
+      </include>
+    </context>
+
+    <!-- `test "..."` and `prop "..."`: a name, in which `$name` and `${...}` are plain text. -->
+    <context id="test-name" class="string" class-disabled="no-spell-check">
+      <start>\%{word}(test|prop)\s+(")</start>
+      <end>"</end>
+      <include>
+        <context sub-pattern="1" where="start" style-ref="keyword"/>
+        <context sub-pattern="2" where="start" style-ref="string"/>
+        <context sub-pattern="0" where="end" style-ref="string"/>
+        <context ref="escape"/>
+        <context ref="dollar"/>
+        <context ref="string-text"/>
+      </include>
+    </context>
+
+    <context id="char" style-ref="char">
+      <match>'(?:\%{escape}|[^\\'])'</match>
+    </context>
+
+    <!-- `r#type` is the name `type`, whatever the word means otherwise. -->
+    <context id="raw-identifier">
+      <match>\br#\%{ident}</match>
+    </context>
+
+    <!-- Holes in quoted code: `${...}`, `$(name)`, `$name`. -->
+    <context id="hole" style-ref="interpolation">
+      <match>\$(?:\(\%{ident}\)|\%{ident})</match>
+    </context>
+
+    <!-- `fn name`, `fn Type.method`; `fn(T) -&gt; R` is a type and only a keyword. -->
+    <context id="function-definition">
+      <match extended="true">
+        \%{word}(fn)\s+
+        (?:([A-Z]\w*(?:\.[A-Z]\w*)*)\.)?
+        ((?:\%{ident}\.)*(?:r\#)?\%{ident})
+      </match>
+      <include>
+        <context sub-pattern="1" style-ref="keyword"/>
+        <context sub-pattern="2" style-ref="type"/>
+        <context sub-pattern="3" style-ref="function"/>
+      </include>
+    </context>
+
+    <!-- Words that are always keywords (Keyword in the compiler's token kinds). -->
+    <context id="keywords" style-ref="keyword">
+      <prefix>\%{word}</prefix>
+      <suffix>\b</suffix>
+      <keyword>break</keyword>
+      <keyword>const</keyword>
+      <keyword>continue</keyword>
+      <keyword>else</keyword>
+      <keyword>ensures</keyword>
+      <keyword>enum</keyword>
+      <keyword>fn</keyword>
+      <keyword>for</keyword>
+      <keyword>if</keyword>
+      <keyword>let</keyword>
+      <keyword>loop</keyword>
+      <keyword>match</keyword>
+      <keyword>move</keyword>
+      <keyword>mut</keyword>
+      <keyword>namespace</keyword>
+      <keyword>priv</keyword>
+      <keyword>requires</keyword>
+      <keyword>return</keyword>
+      <keyword>struct</keyword>
+      <keyword>test</keyword>
+      <keyword>while</keyword>
+    </context>
+
+    <!-- Contextual words are ordinary names too (`from: str`, `let all = 1`), so each counts as
+         a keyword only where what follows fits. -->
+    <context id="contextual-keywords" style-ref="keyword">
+      <match extended="true">
+        \%{word}(?:
+          (?:pub|type|trait|service|layer|bundle|default|dyn)\b\%{name-follows}
+        | impl\b(?:\%{name-follows}|(?=\s*&lt;))
+        | extern\b(?=\s+service\b)
+        | shareable\b(?=\s+(?:extern\s+)?service\b)
+        | linear\b(?=\s+(?:struct|enum)\b)
+        | view\b(?=\s+(?!\%{infix})[\w(\[|$])
+        | (?:assert|fail|try|defer|errdefer)\b\%{operand}
+        | (?:is|in)\b(?=\s+[\w"'.(\[{@$~!\-]|\s*$)
+        | where\b(?:\%{name-follows}|(?=\s*$))
+        | from\b(?:\%{name-follows}|(?=\s+\{))
+        | fails\b(?:\%{name-follows}|(?=\s*(?:\{|$)))
+        | (?:needs|catch)\b(?=\s*(?:\{|$))
+        | (?:provide|quote)\b(?=\s*\{)
+        | with_timeout\b(?=\s*\()
+        | scope\b(?=\s*\(\s*max_concurrency\s*=)
+        )
+      </match>
+    </context>
+
+    <!-- `all { ... }` and so on; in `if all { ... }` the word is a name. -->
+    <context id="concurrency-keywords" style-ref="keyword">
+      <match extended="true">
+        \%{word}
+        (?&lt;!\bif\s)(?&lt;!\bwhile\s)(?&lt;!\bmatch\s)(?&lt;!\bin\s)(?&lt;!&amp;&amp;\s)(?&lt;!\|\|\s)(?&lt;!!)
+        (?:scope|fork|all|race_ok|race)\b(?=\s*\{)
+      </match>
+    </context>
+
+    <context id="self" style-ref="self">
+      <match>\%{word}self\b</match>
+    </context>
+
+    <context id="boolean" style-ref="boolean">
+      <match>\%{word}(?:true|false)\b</match>
+    </context>
+
+    <define-regex id="int-suffix">[ui](?:8|16|32|64)</define-regex>
+    <define-regex id="digits">[0-9](?:[0-9_]*[0-9])?</define-regex>
+
+    <!-- Not the index in `pair.0`. -->
+    <context id="number" style-ref="number">
+      <match extended="true">
+        \%{word}(?:
+          0[xX][0-9a-fA-F](?:[0-9a-fA-F_]*[0-9a-fA-F])?\%{int-suffix}?
+        | 0[oO][0-7](?:[0-7_]*[0-7])?\%{int-suffix}?
+        | 0[bB][01](?:[01_]*[01])?\%{int-suffix}?
+        | \%{digits}\%{int-suffix}
+        | \%{digits}(?:\.\%{digits})?(?:[eE][+-]?\%{digits})?(?:_?f(?:32|64))?
+        )\b
+      </match>
+    </context>
+
+    <context id="primitive-type" style-ref="type">
+      <match>\%{word}(?:(?:bool|str|[ui](?:8|16|32|64)|f(?:16|32|64))\b|(?:simd|buf)(?=\s*&lt;))</match>
+    </context>
+
+    <!-- `MAX_SIZE`, but not a type such as `T` or `U128`. -->
+    <context id="constant" style-ref="constant">
+      <match>\b(?![A-Z][0-9]+\b)[A-Z][A-Z0-9_]+\b</match>
+    </context>
+
+    <!-- `.Some` on its own or after generic arguments, `Option&lt;u64&gt;.None`. After a lower-case
+         word, as in `std.mem.Arena`, it is a type. -->
+    <context id="shorthand-variant" style-ref="variant">
+      <match>(?&lt;![\w)\].])\.[A-Z]\w*</match>
+    </context>
+
+    <!-- `Shape.Circle`: a type, then its variant. -->
+    <context id="qualified-variant">
+      <match>\b([A-Z]\w*(?:\.[A-Z]\w*)*)\.([A-Z]\w*)</match>
+      <include>
+        <context sub-pattern="1" style-ref="type"/>
+        <context sub-pattern="2" style-ref="variant"/>
+      </include>
+    </context>
+
+    <context id="type" style-ref="type">
+      <match>\b[A-Z]\w*</match>
+    </context>
+
+    <context id="function-call" style-ref="function">
+      <match>\b[a-z_]\w*(?=\%{type-args}?\()</match>
+    </context>
+
+    <context id="operator" style-ref="operator">
+      <match>\.\.[.=]?|[-+*/%&amp;|^!~=&lt;&gt;?]+</match>
+    </context>
+
+    <!-- Everything but comments, which `${...}` may not hold. -->
+    <context id="code">
+      <include>
+        <context ref="attribute"/>
+        <context ref="raw-string"/>
+        <context ref="bytes-string"/>
+        <context ref="block-string"/>
+        <context ref="test-name"/>
+        <context ref="string"/>
+        <context ref="char"/>
+        <context ref="raw-identifier"/>
+        <context ref="interpolation-expression"/>
+        <context ref="hole"/>
+        <context ref="function-definition"/>
+        <context ref="keywords"/>
+        <context ref="contextual-keywords"/>
+        <context ref="concurrency-keywords"/>
+        <context ref="self"/>
+        <context ref="boolean"/>
+        <context ref="number"/>
+        <context ref="primitive-type"/>
+        <context ref="constant"/>
+        <context ref="shorthand-variant"/>
+        <context ref="qualified-variant"/>
+        <context ref="type"/>
+        <context ref="function-call"/>
+        <context ref="operator"/>
+      </include>
+    </context>
+
+    <context id="blood" class="no-spell-check">
+      <include>
+        <context ref="def:shebang"/>
+        <context ref="doc-comment"/>
+        <context ref="line-comment"/>
+        <context ref="code"/>
+      </include>
+    </context>
+  </definitions>
+</language>

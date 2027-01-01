@@ -4,16 +4,19 @@
 
 use super::registry::{Command, MANY, commands};
 use super::script::boolean;
-use super::{Harness, StepResult, equal, number};
+use super::{Harness, StepResult, color, equal, number, script_line};
 use crate::config::APP_ID_ENV;
+use crate::convert::{BufferPositions, unit_to_u8};
 use crate::runtime::worker;
 use crate::window::PickerMode;
+use gtk4 as gtk;
 use gtk4::gio;
 use gtk4::prelude::*;
 use sourceview5::prelude::*;
 use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::Command as Process;
+use stet_domain::theme::Rgb;
 
 pub(super) const COMMANDS: &[Command] = commands![
     "open" (1, MANY) => async open,
@@ -33,6 +36,7 @@ pub(super) const COMMANDS: &[Command] = commands![
     "assert-tab-title" (2, 2) => assert_tab_title,
     "assert-tab-text" (2, 2) => assert_tab_text,
     "assert-language" (1, 1) => assert_language,
+    "assert-syntax" (3, 3) => assert_syntax,
     "assert-dirty" (1, 1) => assert_dirty,
     "assert-read-only" (1, 1) => assert_read_only,
     "assert-banner" (1, 1) => assert_banner,
@@ -232,6 +236,46 @@ impl Harness {
         equal("language", language, args[0].clone())
     }
 
+    /// `assert-syntax <line> <text> <style>|none`: the first `text` on that line is highlighted
+    /// throughout in the colour of the scheme's style, `def:keyword` for example, or has no
+    /// syntax colour.
+    fn assert_syntax(&self, args: &[String]) -> StepResult {
+        let (line, text, style) = (script_line(number(&args[0])?), &args[1], args[2].as_str());
+        let buffer = self.page()?.buffer();
+        let start = buffer
+            .iter_at_line_start(line)
+            .ok_or_else(|| format!("there is no line {}", args[0]))?;
+        let mut line_end = start;
+        if !line_end.ends_line() {
+            line_end.forward_to_line_end();
+        }
+        let (mut at, end) = start
+            .forward_search(text, gtk::TextSearchFlags::empty(), Some(&line_end))
+            .ok_or_else(|| format!("line {} lacks {text:?}", args[0]))?;
+        let wanted = match style {
+            "none" => None,
+            style => Some(
+                buffer
+                    .style_scheme()
+                    .and_then(|scheme| scheme.style(style))
+                    .and_then(|style| style.foreground())
+                    .ok_or_else(|| format!("the scheme has no colour for {style}"))
+                    .and_then(|value| color(&value))?
+                    .to_string(),
+            ),
+        };
+        buffer.ensure_highlight(&at, &end);
+        while at < end {
+            equal(
+                &format!("colour of {:?} in {text:?}", at.char()),
+                syntax_color(&at).map(|color| color.to_string()),
+                wanted.clone(),
+            )?;
+            at.forward_char();
+        }
+        Ok(())
+    }
+
     /// `assert-dirty true|false`: whether the current tab has unsaved changes.
     fn assert_dirty(&self, args: &[String]) -> StepResult {
         equal("dirty", self.page()?.is_dirty(), boolean(&args[0])?)
@@ -326,4 +370,19 @@ impl Harness {
             Err(format!("status {status:?} lacks {:?}", args[0]))
         }
     }
+}
+
+/// The colour the highlighting gives the character at `at`: its topmost tag's with one.
+fn syntax_color(at: &gtk::TextIter) -> Option<Rgb> {
+    let tag = at
+        .tags()
+        .into_iter()
+        .filter(gtk::TextTag::is_foreground_set)
+        .max_by_key(gtk::TextTag::priority)?;
+    let rgba = tag.foreground_rgba()?;
+    Some(Rgb {
+        r: unit_to_u8(rgba.red()),
+        g: unit_to_u8(rgba.green()),
+        b: unit_to_u8(rgba.blue()),
+    })
 }

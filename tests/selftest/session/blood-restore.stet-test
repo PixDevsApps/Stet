@@ -1,0 +1,15 @@
+# Child of blood.stet-test, in a new process: every tab is Blood again, and highlighted.
+assert-tab-count 3
+wait-idle
+assert-language blood
+assert-syntax 1 "let" def:keyword
+select-tab 2
+wait-idle
+assert-language blood
+assert-dirty true
+assert-syntax 1 "// unsaved" def:comment
+select-tab 1
+wait-idle
+assert-language blood
+assert-dirty false
+assert-syntax 1 "namespace" def:keyword

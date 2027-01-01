@@ -5,6 +5,7 @@ mod cli;
 mod config;
 mod convert;
 mod editor;
+mod languages;
 mod logging;
 mod monitor;
 mod preferences;
